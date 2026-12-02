@@ -24,7 +24,7 @@ export function ModeToggle({ mode, onModeChange }: ModeToggleProps) {
             : "text-[var(--muted-foreground)]"
         }`}
       >
-        App
+        Board
       </button>
     </div>
   );

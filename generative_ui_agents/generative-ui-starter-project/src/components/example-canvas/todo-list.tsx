@@ -59,9 +59,9 @@ export function TodoList({ todos, onUpdate, isAgentRunning }: TodoListProps) {
   const addTodo = () => {
     const newTodo: Todo = {
       id: crypto.randomUUID(),
-      title: "New Todo",
-      description: "Add a description",
-      emoji: "🎯",
+      title: "New Awesome LLMs task",
+      description: "Describe the agent app or template work to ship",
+      emoji: "🧠",
       status: "pending",
     };
     onUpdate([...todos, newTodo]);
@@ -70,12 +70,13 @@ export function TodoList({ todos, onUpdate, isAgentRunning }: TodoListProps) {
   if (!todos || todos.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4">
-        <div className="text-5xl">✏️</div>
-        <p className="text-base font-semibold text-[--foreground]">
-          No todos yet
+        <div className="text-5xl">🧠</div>
+        <p className="brand-wordmark text-xl text-[--foreground]">
+          No Awesome LLMs tasks yet
         </p>
-        <p className="text-sm text-[--muted-foreground]">
-          Create your first task to get started
+        <p className="text-sm text-[--muted-foreground] max-w-sm text-center">
+          Seed a backlog for agent apps, RAG pipelines, or always-on digests —
+          then let the chat agent move cards with you.
         </p>
         <Button onClick={addTodo} disabled={isAgentRunning} className="mt-2">
           Add a task
@@ -87,9 +88,9 @@ export function TodoList({ todos, onUpdate, isAgentRunning }: TodoListProps) {
   return (
     <div className="flex gap-8 h-full">
       <TodoColumn
-        title="To Do"
+        title="Backlog"
         todos={pendingTodos}
-        emptyMessage="No pending todos"
+        emptyMessage="No pending Awesome LLMs work"
         showAddButton
         onAddTodo={addTodo}
         onToggleStatus={toggleStatus}
@@ -100,9 +101,9 @@ export function TodoList({ todos, onUpdate, isAgentRunning }: TodoListProps) {
         isAgentRunning={isAgentRunning}
       />
       <TodoColumn
-        title="Done"
+        title="Shipped"
         todos={completedTodos}
-        emptyMessage="No completed todos yet"
+        emptyMessage="Nothing shipped yet"
         onToggleStatus={toggleStatus}
         onDelete={deleteTodo}
         onUpdateTitle={updateTitle}

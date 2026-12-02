@@ -1,8 +1,8 @@
-# Generative UI Starter Project
+# Awesome LLMs — Generative UI Starter
 
-A chat-driven kanban board where you and the agent work the same task list. Built with [CopilotKit](https://github.com/CopilotKit/CopilotKit), [AG-UI](https://github.com/ag-ui-protocol/ag-ui), and [LangGraph](https://www.langchain.com/langgraph) on top of Next.js. Also doubles as a starter for declarative gen UI via [A2UI](https://a2ui.org/specification/) (flight-search example included).
+Branded generative UI shell for Project **Awesome LLMs**: a chat-driven backlog board where you and the agent ship AI agent apps together. Forked from the CopilotKit / LangGraph template in [awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps). Built with [CopilotKit](https://github.com/CopilotKit/CopilotKit), [AG-UI](https://github.com/ag-ui-protocol/ag-ui), and [LangGraph](https://www.langchain.com/langgraph) on Next.js. Also demos declarative gen UI via [A2UI](https://a2ui.org/specification/).
 
-**Gen UI concept — shared agent state.** The board (To Do / Done columns) lives in the agent and syncs bidirectionally with React via `useAgent()`. The agent moves cards through tool calls; you click, edit, and reorder them in the UI. Both sides observe and react to the same state — no separate frontend store, no manual sync.
+**Gen UI concept — shared agent state.** The board (Backlog / Shipped) lives in the agent and syncs bidirectionally with React via `useAgent()`. The agent moves cards through tool calls; you click and edit them in the UI. Both sides observe the same state — no separate frontend store.
 
 https://github.com/user-attachments/assets/47761912-d46a-4fb3-b9bd-cb41ddd02e34
 

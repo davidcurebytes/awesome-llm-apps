@@ -42,11 +42,21 @@ export function ExampleLayout({ chatContent, appContent }: ExampleLayoutProps) {
         }`}
       >
         <div className="shrink-0 pt-6 pl-6 pb-2 max-lg:pl-4 max-lg:pt-4">
-          <img
-            src="/copilotkit-logo.svg"
-            alt="CopilotKit"
-            className="h-7 dark:invert"
-          />
+          <div className="flex items-center gap-3">
+            <img
+              src="/awesome-llms-mark.svg"
+              alt=""
+              className="h-9 w-9 rounded-[10px] shadow-sm"
+            />
+            <div>
+              <div className="brand-wordmark text-[1.55rem] text-[var(--allm-ink)] dark:text-[var(--foreground)]">
+                Awesome LLMs
+              </div>
+              <p className="brand-tagline text-xs mt-0.5">
+                Generative UI shell for AI agent apps
+              </p>
+            </div>
+          </div>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto">{chatContent}</div>
       </div>

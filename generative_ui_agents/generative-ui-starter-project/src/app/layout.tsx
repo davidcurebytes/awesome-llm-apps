@@ -14,12 +14,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <title>CopilotKit</title>
-        <link
-          rel="icon"
-          type="image/svg+xml"
-          href="/copilotkit-logo-mark.svg"
+        <title>Awesome LLMs</title>
+        <meta
+          name="description"
+          content="Awesome LLMs generative UI shell — chat-driven boards for shipping AI agent apps."
         />
+        <link rel="icon" type="image/svg+xml" href="/awesome-llms-mark.svg" />
       </head>
       <body className={`antialiased`}>
         <ThemeProvider>

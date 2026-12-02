@@ -1,35 +1,35 @@
-/* CopilotKit brand fonts */
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..800&family=Spline+Sans+Mono:wght@400;500;600&display=swap");
+/* Awesome LLMs brand fonts */
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Syne:wght@600;700;800&display=swap");
 
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #010507;
+  --background: #f3f6f9;
+  --foreground: #0b1220;
 
-  /* Semantic tokens — CopilotKit brand */
+  /* Semantic tokens — Awesome LLMs */
   --card: #ffffff;
-  --card-foreground: #010507;
-  --primary: #010507;
-  --primary-foreground: #ffffff;
-  --secondary: #ededf5;
-  --secondary-foreground: #010507;
-  --muted: #ededf5;
-  --muted-foreground: #57575b;
-  --accent: #eee6fe;
-  --accent-foreground: #010507;
-  --destructive: #fa5f67;
+  --card-foreground: #0b1220;
+  --primary: #0b1220;
+  --primary-foreground: #f8fafc;
+  --secondary: #e4ebf2;
+  --secondary-foreground: #0b1220;
+  --muted: #e8eef5;
+  --muted-foreground: #5b6777;
+  --accent: #d9f3ee;
+  --accent-foreground: #0b1220;
+  --destructive: #dc4b4b;
   --destructive-foreground: #ffffff;
-  --border: #dbdbe5;
-  --input: #dbdbe5;
-  --ring: #bec2ff;
+  --border: #cfd8e3;
+  --input: #cfd8e3;
+  --ring: #14b8a6;
 
   /* Chart tokens */
   --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #dbdbe5;
-  --chart-axis: #57575b;
+  --chart-tooltip-border: #cfd8e3;
+  --chart-axis: #5b6777;
 
   --radius: 0.75rem;
 
@@ -37,52 +37,62 @@
   --cpk-default-font-family: var(--font-body);
 
   /* Fonts */
-  --font-body: "Plus Jakarta Sans", "DM Sans", "Segoe UI", sans-serif;
+  --font-display: "Syne", "Avenir Next", "Segoe UI", sans-serif;
+  --font-body: "Figtree", "Avenir Next", "Segoe UI", sans-serif;
   --font-code:
     "Spline Sans Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
 
   /* Brand accent colors */
-  --cpk-mint-400: #85ecce;
-  --cpk-mint-800: #189370;
-  --cpk-lilac-400: #bec2ff;
-  --cpk-orange-400: #ffac4d;
-  --cpk-yellow-400: #fff388;
-  --cpk-ambient-gradient: linear-gradient(
-    90deg,
-    #bec2ff 0%,
-    #85ecce 45.673%,
-    #ffac4d 100%
+  --allm-ink: #0b1220;
+  --allm-teal: #14b8a6;
+  --allm-teal-deep: #0f766e;
+  --allm-amber: #f59e0b;
+  --allm-mist: #e8eef5;
+  --allm-ambient-gradient: linear-gradient(
+    135deg,
+    #e8eef5 0%,
+    #d9f3ee 48%,
+    #f8efd9 100%
   );
+
+  /* Keep CopilotKit token aliases mapped to brand */
+  --cpk-mint-400: #14b8a6;
+  --cpk-mint-800: #0f766e;
+  --cpk-lilac-400: #5eead4;
+  --cpk-orange-400: #f59e0b;
+  --cpk-yellow-400: #fde68a;
+  --cpk-ambient-gradient: var(--allm-ambient-gradient);
 }
 
 :root.dark,
 .dark {
-  --background: #010507;
-  --foreground: #ffffff;
+  --background: #0b1220;
+  --foreground: #f8fafc;
 
-  --card: #191a1e;
-  --card-foreground: #ffffff;
-  --primary: #ffffff;
-  --primary-foreground: #010507;
-  --secondary: #242529;
-  --secondary-foreground: #ffffff;
-  --muted: #242529;
-  --muted-foreground: #adadb2;
-  --accent: #303136;
-  --accent-foreground: #ffffff;
-  --destructive: #fa5f67;
+  --card: #141c2b;
+  --card-foreground: #f8fafc;
+  --primary: #f8fafc;
+  --primary-foreground: #0b1220;
+  --secondary: #1c2638;
+  --secondary-foreground: #f8fafc;
+  --muted: #1c2638;
+  --muted-foreground: #9aa6b5;
+  --accent: #163834;
+  --accent-foreground: #f8fafc;
+  --destructive: #f07171;
   --destructive-foreground: #ffffff;
-  --border: #303136;
-  --input: #303136;
-  --ring: #bec2ff;
+  --border: #2a364a;
+  --input: #2a364a;
+  --ring: #14b8a6;
 
-  --chart-tooltip-bg: #191a1e;
-  --chart-tooltip-border: #303136;
-  --chart-axis: #adadb2;
+  --chart-tooltip-bg: #141c2b;
+  --chart-tooltip-border: #2a364a;
+  --chart-axis: #9aa6b5;
 }
 
 body {
-  background: var(--background);
+  background: var(--allm-ambient-gradient);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-body);
 }
@@ -92,19 +102,29 @@ html {
   height: 100%;
 }
 
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.brand-tagline {
+  font-family: var(--font-body);
+  color: var(--muted-foreground);
+}
+
 /*
  * Showcase highlight for suggestion pills.
  * Applied via className in use-example-suggestions.tsx when showcase.json
- * is set to a non-default mode (e.g. "a2ui", "opengenui"). Uses CopilotKit
- * brand colors with a subtle tinted background.
- * Add new showcase variants here following the same pattern.
+ * is set to a non-default mode (e.g. "a2ui", "opengenui").
  */
 [data-copilotkit] button[data-slot="suggestion-pill"].a2ui-highlight {
-  border-color: var(--cpk-lilac-400);
-  background: color-mix(in srgb, var(--cpk-lilac-400) 15%, var(--background));
+  border-color: var(--allm-teal);
+  background: color-mix(in srgb, var(--allm-teal) 15%, var(--background));
 }
 
 [data-copilotkit] button[data-slot="suggestion-pill"].opengenui-highlight {
-  border-color: var(--cpk-mint-400);
-  background: color-mix(in srgb, var(--cpk-mint-400) 15%, var(--background));
+  border-color: var(--allm-amber);
+  background: color-mix(in srgb, var(--allm-amber) 15%, var(--background));
 }

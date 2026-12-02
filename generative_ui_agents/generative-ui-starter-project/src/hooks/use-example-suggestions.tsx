@@ -18,19 +18,24 @@ export const useExampleSuggestions = () => {
   useConfigureSuggestions({
     suggestions: [
       {
-        title: "Pie Chart (Controlled Generative UI)",
+        title: "Awesome LLMs backlog (Shared State)",
         message:
-          "Show me a pie chart of our revenue distribution by category. Use the query_data tool to fetch the data first, then render it with the pieChart component.",
+          "Enable app mode and add three todos for Awesome LLMs: brand the GenUI shell, wire the Always-on HN Briefing, and connect Typed Agentic RAG.",
       },
       {
-        title: "Bar Chart (Controlled Generative UI)",
+        title: "Agent stack chart (Controlled Generative UI)",
         message:
-          "Show me a bar chart of our expenses by category. Use the query_data tool to fetch the data first, then render it with the barChart component.",
+          "Show me a pie chart of our Awesome LLMs template mix by category (starters, RAG, MCP, generative UI, always-on). Use the query_data tool to fetch the data first, then render it with the pieChart component.",
       },
       {
-        title: "Schedule Meeting (Human In The Loop)",
+        title: "Weekly ship bar chart",
         message:
-          "I'd like to schedule a 30-minute meeting to learn about CopilotKit. Please use the scheduleTime tool to let me pick a time.",
+          "Show me a bar chart of weekly tasks shipped for the Awesome LLMs project. Use the query_data tool to fetch the data first, then render it with the barChart component.",
+      },
+      {
+        title: "Schedule build review (HITL)",
+        message:
+          "I'd like to schedule a 30-minute Awesome LLMs build review. Please use the scheduleTime tool to let me pick a time.",
       },
       {
         title: "Search Flights (A2UI Fixed Schema)",
@@ -38,15 +43,15 @@ export const useExampleSuggestions = () => {
         className: showcase === "a2ui" ? "a2ui-highlight" : undefined,
       },
       {
-        title: "Sales Dashboard (A2UI Dynamic)",
+        title: "LLM apps dashboard (A2UI Dynamic)",
         message:
-          "First use the query_data tool to fetch the financial sales data, then using A2UI, show me a sales dashboard with total revenue, new customers, and conversion rate metrics. Include a pie chart of revenue by category and a bar chart of monthly sales.",
+          "First use the query_data tool to fetch the financial sales data, then using A2UI, show me an Awesome LLMs dashboard with total templates curated, active agent builds, and conversion rate metrics. Include a pie chart of revenue by category and a bar chart of monthly sales.",
         className: showcase === "a2ui" ? "a2ui-highlight" : undefined,
       },
       {
-        title: "Excalidraw Diagram (MCP App)",
+        title: "Agent architecture diagram (MCP App)",
         message:
-          "Use Excalidraw to create a simple network diagram showing a router connected to two switches, each connected to two computers.",
+          "Use Excalidraw to create a simple architecture diagram for Awesome LLMs: GenUI shell connected to an always-on HN briefing agent and a typed RAG knowledge core.",
       },
       {
         title: "Calculator App (Open Generative UI)",
@@ -57,11 +62,6 @@ export const useExampleSuggestions = () => {
       {
         title: "Toggle Theme (Frontend Tools)",
         message: "Toggle the app theme using the toggleTheme tool.",
-      },
-      {
-        title: "Task Manager (Shared State)",
-        message:
-          "Enable app mode and add three todos about learning CopilotKit: one about reading the docs, one about building a prototype, and one about exploring agent state.",
       },
     ],
     available: "always",
