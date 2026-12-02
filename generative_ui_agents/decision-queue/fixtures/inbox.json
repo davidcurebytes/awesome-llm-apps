@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-05-12T14:00:00Z",
+  "owner": {
+    "name": "Alex Rivera",
+    "email": "alex@northstar.io"
+  },
+  "messages": [
+    {
+      "id": "msg_001",
+      "thread_id": "thr_board",
+      "from": { "name": "Priya Shah", "email": "priya@horizon.vc" },
+      "to": ["alex@northstar.io"],
+      "cc": ["partners@horizon.vc"],
+      "subject": "Board deck — need your confirm by Wed",
+      "received_at": "2026-05-12T09:15:00Z",
+      "labels": ["INBOX", "IMPORTANT"],
+      "body": "Alex — the Horizon partners want the Q2 board deck locked before Wednesday's sync. Can you confirm the ARR slide and the hiring plan numbers today? If we miss Wed, we slip the May board and lose the Series A timeline. Please reply yes/no on the deck freeze and note any blockers."
+    },
+    {
+      "id": "msg_002",
+      "thread_id": "thr_hire",
+      "from": { "name": "Jordan Lee", "email": "jordan@northstar.io" },
+      "to": ["alex@northstar.io"],
+      "cc": ["people@northstar.io"],
+      "subject": "Final call: Staff Eng offer for Sam Okonkwo",
+      "received_at": "2026-05-12T11:40:00Z",
+      "labels": ["INBOX"],
+      "body": "Sam's competing offer expires Thursday 5pm PT. Loop interview scorecard is attached (strong systems, medium product sense). People Ops needs your approve / pass decision so we can send the offer letter. Losing Sam means we slip the ingestion rewrite by ~6 weeks."
+    },
+    {
+      "id": "msg_003",
+      "thread_id": "thr_vendor",
+      "from": { "name": "Billing", "email": "renewals@databridge.com" },
+      "to": ["alex@northstar.io"],
+      "cc": ["finance@northstar.io"],
+      "subject": "DataBridge Pro renewal — auto-charges in 5 days",
+      "received_at": "2026-05-11T16:05:00Z",
+      "labels": ["INBOX"],
+      "body": "Your DataBridge Pro annual plan ($48,000) renews automatically on May 17 unless you cancel or downgrade. Reply to this email with CONFIRM to keep Pro, DOWNGRADE for the Starter tier ($12k), or CANCEL. Finance flagged this as a discretionary spend decision."
+    },
+    {
+      "id": "msg_004",
+      "thread_id": "thr_roadmap",
+      "from": { "name": "Mia Chen", "email": "mia@northstar.io" },
+      "to": ["alex@northstar.io"],
+      "cc": ["eng-leads@northstar.io"],
+      "subject": "Need prioritization: mobile offline vs. SSO before launch",
+      "received_at": "2026-05-12T13:10:00Z",
+      "labels": ["INBOX"],
+      "body": "We cannot ship both before the June customer launch. Sales says Acme blocked on SSO; CS says three pilots churn risk without offline mode. Please pick one as P0 and one as P1 so we can re-plan the sprint today."
+    },
+    {
+      "id": "msg_005",
+      "thread_id": "thr_pr",
+      "from": { "name": "GitHub", "email": "notifications@github.com" },
+      "to": ["alex@northstar.io"],
+      "cc": [],
+      "subject": "[northstar/api] @alex requested review on PR #482",
+      "received_at": "2026-05-12T08:02:00Z",
+      "labels": ["INBOX"],
+      "body": "Jordan requested your review on pull request #482: feat(billing): metered usage export. No explicit deadline. FYI only unless you want to jump in."
+    },
+    {
+      "id": "msg_006",
+      "thread_id": "thr_legal",
+      "from": { "name": "Elena Vargas", "email": "elena@counsel.law" },
+      "to": ["alex@northstar.io"],
+      "cc": ["legal@northstar.io"],
+      "subject": "Acme MSA redlines — approve indemnity carve-out?",
+      "received_at": "2026-05-12T10:22:00Z",
+      "labels": ["INBOX", "IMPORTANT"],
+      "body": "Acme counsel insisted on a mutual indemnity carve-out for data breaches. Our standard is unilateral. If you approve the carve-out we can sign this week and unlock $220k ARR; if you reject, expect 2–3 more negotiation weeks. Need your decision before Thursday's closing call."
+    },
+    {
+      "id": "msg_007",
+      "thread_id": "thr_newsletter",
+      "from": { "name": "TLDR AI", "email": "news@tldrnewsletter.com" },
+      "to": ["alex@northstar.io"],
+      "cc": [],
+      "subject": "TLDR AI: model releases this week",
+      "received_at": "2026-05-12T07:00:00Z",
+      "labels": ["INBOX", "NEWSLETTER"],
+      "body": "Today's roundup of model launches, funding news, and papers. No action required."
+    }
+  ]
+}
