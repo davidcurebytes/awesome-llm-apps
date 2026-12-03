@@ -81,6 +81,17 @@
       "received_at": "2026-05-12T07:00:00Z",
       "labels": ["INBOX", "NEWSLETTER"],
       "body": "Today's roundup of model launches, funding news, and papers. No action required."
+    },
+    {
+      "id": "msg_008",
+      "thread_id": "thr_pricing",
+      "from": { "name": "Diego Morales", "email": "diego@northstar.io" },
+      "to": ["alex@northstar.io"],
+      "cc": ["sales@northstar.io"],
+      "subject": "Still waiting: Brightline 28% pricing exception",
+      "received_at": "2026-05-08T18:40:00Z",
+      "labels": ["INBOX"],
+      "body": "Alex — looping again. Brightline asked for a 28% enterprise pricing exception to close this quarter ($36k ARR). They pinged twice since Friday. Need your approve / counter / pass decision so I can reply today. Every day we wait the champion loses cover with their CFO."
     }
   ]
 }
