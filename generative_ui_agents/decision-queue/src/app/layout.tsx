@@ -17,7 +17,7 @@ const sans = IBM_Plex_Sans({
 export const metadata: Metadata = {
   title: "Decision Queue",
   description:
-    "Turn inbox + calendar into a ranked queue of decisions you owe, with consequence scores and one-click draft replies.",
+    "Clear decision debt from inbox + calendar — ranked by deadline and consequence, with wired next actions and one-click drafts. Demo fixtures or live Gmail/Calendar.",
 };
 
 export default function RootLayout({

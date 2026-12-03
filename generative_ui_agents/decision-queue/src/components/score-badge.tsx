@@ -7,15 +7,21 @@ const STYLES = {
   low: "bg-stone-100 text-stone-700 ring-stone-200",
 } as const;
 
-export function ScoreBadge({ total }: { total: number }) {
+export function ScoreBadge({
+  total,
+  label = "debt",
+}: {
+  total: number;
+  label?: string;
+}) {
   const tone = scoreTone(total);
   return (
     <span
       className={`inline-flex items-baseline gap-1 rounded-md px-2.5 py-1 text-sm font-semibold ring-1 ring-inset ${STYLES[tone]}`}
-      title="Composite of deadline + consequence + stakeholder"
+      title="Composite of deadline + consequence + stakeholder + aging"
     >
       <span className="text-[10px] font-medium uppercase tracking-wide opacity-70">
-        score
+        {label}
       </span>
       {total}
     </span>

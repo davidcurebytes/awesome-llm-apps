@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { buildLlmDraft, buildTemplateDraft, type DraftTone } from "@/lib/draft";
-import { buildQueue } from "@/lib/pipeline";
+import { buildQueueAsync, type QueueModeRequest } from "@/lib/pipeline";
 
 export const runtime = "nodejs";
 
@@ -9,6 +9,8 @@ export async function POST(request: Request) {
   const body = (await request.json()) as {
     decision_id?: string;
     tone?: DraftTone;
+    intent?: string;
+    mode?: QueueModeRequest;
   };
 
   if (!body.decision_id) {
@@ -16,7 +18,8 @@ export async function POST(request: Request) {
   }
 
   const tone: DraftTone = body.tone ?? "decisive";
-  const queue = buildQueue({ mode: "demo" });
+  const mode: QueueModeRequest = body.mode ?? "auto";
+  const { queue } = await buildQueueAsync({ mode });
   const item = queue.decisions.find((d) => d.id === body.decision_id);
 
   if (!item) {
@@ -31,6 +34,7 @@ export async function POST(request: Request) {
         tone,
         apiKey,
         process.env.OPENAI_MODEL || "gpt-4.1-mini",
+        body.intent,
       );
       return NextResponse.json(draft);
     } catch {
@@ -38,5 +42,5 @@ export async function POST(request: Request) {
     }
   }
 
-  return NextResponse.json(buildTemplateDraft(item, tone));
+  return NextResponse.json(buildTemplateDraft(item, tone, body.intent));
 }

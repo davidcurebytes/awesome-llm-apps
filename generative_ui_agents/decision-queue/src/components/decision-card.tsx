@@ -1,7 +1,7 @@
 "use client";
 
-import type { DecisionItem, DraftReply } from "@/lib/types";
-import { cn, formatDeadline } from "@/lib/utils";
+import type { DecisionItem, DraftReply, NextAction } from "@/lib/types";
+import { cn, formatDeadline, formatDollars } from "@/lib/utils";
 import { ScoreBadge } from "./score-badge";
 
 interface DecisionCardProps {
@@ -12,9 +12,10 @@ interface DecisionCardProps {
   draft?: DraftReply | null;
   drafting?: boolean;
   onSelect: () => void;
-  onDraft: (tone: DraftReply["tone"]) => void;
+  onDraft: (tone: DraftReply["tone"], intent?: string) => void;
   onMarkDone: () => void;
   onSnooze: () => void;
+  onReopen?: () => void;
 }
 
 export function DecisionCard({
@@ -28,15 +29,22 @@ export function DecisionCard({
   onDraft,
   onMarkDone,
   onSnooze,
+  onReopen,
 }: DecisionCardProps) {
-  const done = item.status === "done" || item.status === "snoozed";
+  const closed = item.status === "done" || item.status === "snoozed";
+
+  const runAction = (action: NextAction) => {
+    if (action.kind === "done") onMarkDone();
+    else if (action.kind === "snooze") onSnooze();
+    else onDraft(action.tone ?? "decisive", action.intent);
+  };
 
   return (
     <article
       className={cn(
         "decision-card border-b border-[var(--line)] py-5 transition-colors",
         selected && "bg-[var(--surface-active)]",
-        done && "opacity-55",
+        closed && "opacity-55",
       )}
     >
       <button
@@ -50,11 +58,21 @@ export function DecisionCard({
               {String(rank).padStart(2, "0")}
             </span>
             <div>
-              <h2 className="font-display text-xl leading-snug text-[var(--ink)] md:text-2xl">
-                {item.title}
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-xl leading-snug text-[var(--ink)] md:text-2xl">
+                  {item.title}
+                </h2>
+                {item.status === "drafted" && (
+                  <StatusChip>Draft ready</StatusChip>
+                )}
+                {item.status === "done" && <StatusChip>Decided</StatusChip>}
+                {item.status === "snoozed" && <StatusChip>Snoozed</StatusChip>}
+              </div>
               <p className="mt-1 text-sm text-[var(--muted)]">
                 {item.source_label} · {formatDeadline(item.deadline_at, asOf)}
+                {typeof item.dollars_at_risk === "number" && item.dollars_at_risk > 0
+                  ? ` · ${formatDollars(item.dollars_at_risk)} at risk`
+                  : ""}
               </p>
             </div>
           </div>
@@ -64,35 +82,50 @@ export function DecisionCard({
         <p className="pl-8 text-[15px] leading-relaxed text-[var(--ink-soft)]">
           {item.ask}
         </p>
+        <p className="pl-8 text-sm text-[var(--accent)]">
+          Why now: {item.why_now || item.cost_of_delay}
+        </p>
       </button>
 
       {selected && (
         <div className="mt-4 space-y-4 pl-8">
           <div className="grid gap-3 text-sm md:grid-cols-3">
-            <Meta label="Consequence" value={item.consequence} />
+            <Meta label="If you wait" value={item.consequence} />
             <Meta
               label="Score breakdown"
-              value={`Deadline ${item.score.deadline} · Consequence ${item.score.consequence} · Stakeholder ${item.score.stakeholder}`}
+              value={`Deadline ${item.score.deadline} · Consequence ${item.score.consequence} · Stakeholder ${item.score.stakeholder} · Aging ${item.score.aging}`}
             />
             <Meta label="Stakeholders" value={item.stakeholders.join(", ")} />
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <ActionButton onClick={() => onDraft("decisive")} disabled={drafting}>
-              {drafting ? "Drafting…" : "One-click draft reply"}
-            </ActionButton>
-            <ActionButton onClick={() => onDraft("clarify")} disabled={drafting} subtle>
-              Draft clarifying ask
-            </ActionButton>
-            <ActionButton onClick={() => onDraft("defer")} disabled={drafting} subtle>
-              Draft deferral
-            </ActionButton>
-            <ActionButton onClick={onMarkDone} subtle>
-              Mark decided
-            </ActionButton>
-            <ActionButton onClick={onSnooze} subtle>
-              Snooze
-            </ActionButton>
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+              Next actions
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {item.next_actions.map((action) => (
+                <ActionButton
+                  key={action.id}
+                  onClick={() => runAction(action)}
+                  disabled={drafting && action.kind === "draft"}
+                  subtle={!action.primary}
+                >
+                  {drafting && action.kind === "draft" && action.primary
+                    ? "Drafting…"
+                    : action.label}
+                </ActionButton>
+              ))}
+              {closed && onReopen && (
+                <ActionButton onClick={onReopen} subtle>
+                  Reopen
+                </ActionButton>
+              )}
+              {!closed && (
+                <ActionButton onClick={onMarkDone} subtle>
+                  Mark decided
+                </ActionButton>
+              )}
+            </div>
           </div>
 
           {draft && (
@@ -101,6 +134,12 @@ export function DecisionCard({
                 <span>Draft · {draft.mode}</span>
                 <span>·</span>
                 <span>{draft.tone}</span>
+                {draft.intent && (
+                  <>
+                    <span>·</span>
+                    <span>{draft.intent.replace(/_/g, " ")}</span>
+                  </>
+                )}
                 <span>·</span>
                 <span>To: {draft.to.join(", ") || "—"}</span>
               </div>
@@ -110,11 +149,38 @@ export function DecisionCard({
               <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[var(--ink-soft)]">
                 {draft.body}
               </pre>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <ActionButton
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        `To: ${draft.to.join(", ")}\nSubject: ${draft.subject}\n\n${draft.body}`,
+                      );
+                    } catch {
+                      // Clipboard may be blocked; ignore.
+                    }
+                  }}
+                  subtle
+                >
+                  Copy draft
+                </ActionButton>
+                <ActionButton onClick={onMarkDone}>
+                  Looks good — mark decided
+                </ActionButton>
+              </div>
             </div>
           )}
         </div>
       )}
     </article>
+  );
+}
+
+function StatusChip({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded border border-[var(--line)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+      {children}
+    </span>
   );
 }
 
