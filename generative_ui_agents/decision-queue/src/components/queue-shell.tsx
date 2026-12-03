@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { summarizeDebt } from "@/lib/debt";
 import {
   clearPersistedState,
   defaultPersistedState,
@@ -98,7 +99,6 @@ export function QueueShell() {
       if (!res.ok) throw new Error(`Queue failed (${res.status})`);
       const data = (await res.json()) as QueuePayload;
       setQueue(data);
-      setSelectedId((prev) => prev ?? data.decisions[0]?.id ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load queue");
     }
@@ -108,6 +108,19 @@ export function QueueShell() {
     if (!hydrated) return;
     void loadQueue(modePreference);
   }, [hydrated, modePreference, loadQueue]);
+
+  // Default selection: first open decision (PRD 5.1); keep a valid prior pick.
+  useEffect(() => {
+    if (!queue) return;
+    setSelectedId((prev) => {
+      if (prev && queue.decisions.some((d) => d.id === prev)) return prev;
+      const firstOpen = queue.decisions.find((d) => {
+        const status = statuses[d.id] ?? d.status;
+        return status === "open" || status === "drafted";
+      });
+      return firstOpen?.id ?? queue.decisions[0]?.id ?? null;
+    });
+  }, [queue, statuses]);
 
   const decisions = useMemo(() => {
     if (!queue) return [];
@@ -128,6 +141,20 @@ export function QueueShell() {
   const closedCount = decisions.filter(
     (d) => d.status === "done" || d.status === "snoozed",
   ).length;
+
+  // Session-aware debt so clearing decisions updates the sidebar (PRD daily-use bar).
+  const debt = useMemo(() => {
+    if (!queue) {
+      return {
+        open: 0,
+        overdue: 0,
+        due_within_24h: 0,
+        dollars_at_risk: 0,
+        top_blocker: null as string | null,
+      };
+    }
+    return summarizeDebt(decisions, new Date(queue.as_of), statuses);
+  }, [queue, decisions, statuses]);
 
   const onDraft = useCallback(
     async (decisionId: string, tone: DraftReply["tone"], intent?: string) => {
@@ -184,7 +211,7 @@ export function QueueShell() {
   }
 
   const liveReady = Boolean(status?.connectors.live_available);
-  const debt = queue.debt;
+  const openaiReady = Boolean(status?.openai_drafts);
 
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:py-14">
@@ -233,6 +260,10 @@ export function QueueShell() {
             value={new Date(queue.as_of).toUTCString().replace(" GMT", " UTC")}
           />
           <Row label="Skipped noise" value={String(queue.skipped_noise)} />
+          <Row
+            label="Drafts"
+            value={openaiReady ? "LLM + templates" : "Templates (no OpenAI key)"}
+          />
         </dl>
 
         <div className="mt-6 space-y-3">
@@ -328,9 +359,25 @@ export function QueueShell() {
       <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--panel)]/80 px-4 shadow-[0_20px_60px_rgba(28,25,23,0.06)] backdrop-blur md:px-6">
         {visible.length === 0 ? (
           <div className="py-16 text-center text-[var(--muted)]">
-            {filter === "open"
-              ? "No open decisions — decision debt cleared for this view."
-              : "Nothing in this filter."}
+            {filter === "open" && queue.mode === "live" && decisions.length === 0 ? (
+              <>
+                Live inbox/calendar returned no decision-shaped items (noise was
+                filtered). Switch Source to{" "}
+                <button
+                  type="button"
+                  className="underline decoration-[var(--accent)]"
+                  onClick={() => setModePreference("demo")}
+                >
+                  demo
+                </button>{" "}
+                or refresh after new mail arrives — never a silent empty live
+                attach.
+              </>
+            ) : filter === "open" ? (
+              "No open decisions — decision debt cleared for this view."
+            ) : (
+              "Nothing in this filter."
+            )}
           </div>
         ) : (
           visible.map((item, index) => (

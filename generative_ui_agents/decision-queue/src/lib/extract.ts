@@ -179,61 +179,92 @@ function consequenceFrom(text: string): { consequence: string; cost_of_delay: st
   };
 }
 
+/** PRD flow 5.2: every card exposes decisive + clarify/defer + snooze paths. */
+function withUniversalActions(actions: NextAction[]): NextAction[] {
+  const next = [...actions];
+  const hasClarify = next.some((a) => a.kind === "draft" && a.tone === "clarify");
+  const hasDefer = next.some((a) => a.kind === "draft" && a.tone === "defer");
+  const hasSnooze = next.some((a) => a.kind === "snooze");
+
+  if (!hasClarify) {
+    next.push({
+      id: "clarify",
+      label: "Clarify first",
+      kind: "draft",
+      tone: "clarify",
+      intent: "generic_clarify",
+    });
+  }
+  if (!hasDefer) {
+    next.push({
+      id: "defer",
+      label: "Defer with note",
+      kind: "draft",
+      tone: "defer",
+      intent: "generic_defer",
+    });
+  }
+  if (!hasSnooze) {
+    next.push({ id: "snooze", label: "Snooze", kind: "snooze" });
+  }
+  return next;
+}
+
 function buildNextActions(text: string): NextAction[] {
   if (/board deck|freeze|arr slide/i.test(text)) {
-    return [
+    return withUniversalActions([
       { id: "freeze", label: "Freeze deck & reply", kind: "draft", tone: "decisive", intent: "freeze_deck", primary: true },
       { id: "clarify", label: "Ask what still changes", kind: "draft", tone: "clarify", intent: "clarify_blockers" },
       { id: "snooze", label: "Snooze until tonight", kind: "snooze" },
-    ];
+    ]);
   }
   if (/staff eng|offer|sam|approve \/ pass|approve\/pass/i.test(text)) {
-    return [
+    return withUniversalActions([
       { id: "approve_offer", label: "Approve offer", kind: "draft", tone: "decisive", intent: "approve_offer", primary: true },
       { id: "pass", label: "Pass with note", kind: "draft", tone: "decisive", intent: "pass_offer" },
       { id: "clarify", label: "Ask one clarifying Q", kind: "draft", tone: "clarify", intent: "clarify_offer" },
-    ];
+    ]);
   }
   if (/renewal|downgrade|cancel|databridge|auto-charges/i.test(text)) {
-    return [
+    return withUniversalActions([
       { id: "downgrade", label: "Downgrade to Starter", kind: "draft", tone: "decisive", intent: "downgrade", primary: true },
       { id: "confirm", label: "Confirm Pro renewal", kind: "draft", tone: "decisive", intent: "confirm_renewal" },
       { id: "cancel", label: "Cancel", kind: "draft", tone: "decisive", intent: "cancel_renewal" },
-    ];
+    ]);
   }
   if (/pick one|p0|priorit|sso|offline/i.test(text)) {
-    return [
+    return withUniversalActions([
       { id: "sso", label: "SSO = P0", kind: "draft", tone: "decisive", intent: "sso_p0", primary: true },
       { id: "offline", label: "Offline = P0", kind: "draft", tone: "decisive", intent: "offline_p0" },
       { id: "defer", label: "Defer with note", kind: "draft", tone: "defer", intent: "defer_priority" },
-    ];
+    ]);
   }
   if (/indemnity|msa|carve-out/i.test(text)) {
-    return [
+    return withUniversalActions([
       { id: "approve_carveout", label: "Approve carve-out", kind: "draft", tone: "decisive", intent: "approve_carveout", primary: true },
       { id: "reject", label: "Reject / hold line", kind: "draft", tone: "decisive", intent: "reject_carveout" },
       { id: "clarify", label: "Ask legal for options", kind: "draft", tone: "clarify", intent: "clarify_legal" },
-    ];
+    ]);
   }
   if (/pricing exception|discount/i.test(text)) {
-    return [
+    return withUniversalActions([
       { id: "approve_exception", label: "Approve exception", kind: "draft", tone: "decisive", intent: "approve_exception", primary: true },
       { id: "counter", label: "Counter-offer terms", kind: "draft", tone: "decisive", intent: "counter_exception" },
       { id: "done", label: "Mark decided elsewhere", kind: "done" },
-    ];
+    ]);
   }
   if (/rsvp|needsaction|attendance/i.test(text)) {
-    return [
+    return withUniversalActions([
       { id: "accept", label: "Accept & reply", kind: "draft", tone: "decisive", intent: "rsvp_accept", primary: true },
       { id: "decline", label: "Decline", kind: "draft", tone: "decisive", intent: "rsvp_decline" },
       { id: "tentative", label: "Tentative", kind: "draft", tone: "defer", intent: "rsvp_tentative" },
-    ];
+    ]);
   }
-  return [
+  return withUniversalActions([
     { id: "decide", label: "Draft decisive reply", kind: "draft", tone: "decisive", intent: "generic_decide", primary: true },
     { id: "clarify", label: "Draft clarifying ask", kind: "draft", tone: "clarify", intent: "generic_clarify" },
     { id: "snooze", label: "Snooze", kind: "snooze" },
-  ];
+  ]);
 }
 
 export function extractFromEmail(
