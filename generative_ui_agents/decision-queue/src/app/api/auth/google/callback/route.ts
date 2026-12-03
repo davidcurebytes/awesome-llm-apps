@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 
-import { exchangeGoogleAuthCode, GOOGLE_ENV } from "@/lib/google-auth";
+import { auth } from "@/auth";
+import {
+  exchangeGoogleAuthCode,
+  fetchGoogleUserEmail,
+  GOOGLE_ENV,
+  GOOGLE_SCOPES,
+} from "@/lib/google-auth";
+import { upsertGoogleConnection } from "@/lib/user-store";
 
 export const runtime = "nodejs";
 
@@ -20,8 +27,8 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * OAuth callback — shows the refresh token once so you can paste it into .env.
- * Tokens are never written to disk by this template.
+ * OAuth callback — stores refresh token for the signed-in user (product path),
+ * or shows a one-time env paste page (legacy / unsigned).
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -39,6 +46,8 @@ export async function GET(request: Request) {
     return htmlPage("Missing code", `<p>No authorization code in callback.</p>`, 400);
   }
 
+  const state = url.searchParams.get("state") ?? "";
+
   try {
     const tokens = await exchangeGoogleAuthCode(code, redirectUri(request));
     const refresh = tokens.refresh_token;
@@ -51,17 +60,42 @@ export async function GET(request: Request) {
       );
     }
 
+    const scopes = (tokens.scope || GOOGLE_SCOPES.join(" "))
+      .split(" ")
+      .filter(Boolean);
+    const email = await fetchGoogleUserEmail(tokens.access_token);
+
+    const session = await auth();
+    const stateUserId = state.startsWith("user:") ? state.slice("user:".length) : null;
+
+    if (session?.user?.id && stateUserId && session.user.id === stateUserId) {
+      await upsertGoogleConnection({
+        userId: session.user.id,
+        email: email ?? session.user.email ?? null,
+        refreshToken: refresh,
+        scopes,
+      });
+      return NextResponse.redirect(new URL("/?connected=1", url.origin));
+    }
+
+    // Legacy: show token for .env paste (unsigned or mismatched session).
     const envBlock = [
       `${GOOGLE_ENV.clientId}=…`,
       `${GOOGLE_ENV.clientSecret}=…`,
       `${GOOGLE_ENV.refreshToken}=${refresh}`,
     ].join("\n");
 
+    const hint =
+      stateUserId && !session?.user?.id
+        ? `<p>Sign-in session expired before the callback finished. <a href="/api/auth/signin">Sign in</a> and <a href="/api/auth/google">connect again</a> so the token is stored on your account.</p>`
+        : `<p>You are not signed in (or used legacy mode), so the token was not stored server-side.
+       Paste into <code>.env.local</code> — or <a href="/api/auth/signin">sign in</a> and <a href="/api/auth/google">connect again</a>.</p>`;
+
     return htmlPage(
       "Google connected — copy your refresh token",
-      `<p>Paste these into <code>.env.local</code> (or your host’s env), then restart the app. Live mode will pull Gmail + Calendar; demo fixtures remain the fallback.</p>
+      `${hint}
        <pre>${escapeHtml(envBlock)}</pre>
-       <p><strong>Do not commit this token.</strong> Read scopes only — no send.</p>
+       <p><strong>Do not commit this token.</strong> Scopes include read + send.</p>
        <p><a href="/">Open Decision Queue</a></p>`,
       200,
     );

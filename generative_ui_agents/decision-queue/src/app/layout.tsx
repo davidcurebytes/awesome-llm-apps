@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Sans } from "next/font/google";
 
+import { Providers } from "@/components/providers";
+
 import "./globals.css";
 
 const display = Fraunces({
@@ -17,7 +19,7 @@ const sans = IBM_Plex_Sans({
 export const metadata: Metadata = {
   title: "Decision Queue",
   description:
-    "Clear decision debt from inbox + calendar — ranked by deadline and consequence, with wired next actions and one-click drafts. Demo fixtures or live Gmail/Calendar.",
+    "Clear decision debt from inbox + calendar — ranked by deadline and consequence, with wired next actions, drafts, and sendable replies. Demo fixtures or live Gmail/Calendar.",
 };
 
 export default function RootLayout({
@@ -30,7 +32,7 @@ export default function RootLayout({
       <body
         className={`${display.variable} ${sans.variable} ${sans.className} antialiased`}
       >
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

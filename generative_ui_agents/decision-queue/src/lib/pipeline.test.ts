@@ -154,7 +154,12 @@ describe("decision queue pipeline", () => {
     if (env.configured) return; // skip when secrets are present in CI
     const { queue, fallback_reason } = await buildQueueAsync({ mode: "live" });
     assert.equal(queue.mode, "demo");
-    assert.ok(fallback_reason && /google oauth|incomplete/i.test(fallback_reason));
+    assert.ok(
+      fallback_reason &&
+        /google connection|google oauth|incomplete|refresh token/i.test(
+          fallback_reason,
+        ),
+    );
   });
 
   it("buildQueueAsync live with injected fixtures returns live mode", async () => {

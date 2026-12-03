@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { buildLlmDraft, buildTemplateDraft, type DraftTone } from "@/lib/draft";
 import { buildQueueAsync, type QueueModeRequest } from "@/lib/pipeline";
+import { getSessionUser } from "@/lib/session-user";
 
 export const runtime = "nodejs";
 
@@ -19,7 +20,8 @@ export async function POST(request: Request) {
 
   const tone: DraftTone = body.tone ?? "decisive";
   const mode: QueueModeRequest = body.mode ?? "auto";
-  const { queue } = await buildQueueAsync({ mode });
+  const user = await getSessionUser();
+  const { queue } = await buildQueueAsync({ mode, userId: user?.id });
   const item = queue.decisions.find((d) => d.id === body.decision_id);
 
   if (!item) {

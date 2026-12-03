@@ -5,7 +5,13 @@ import { fetchGoogleCalendar } from "./connectors/calendar";
 import { fetchGmailInbox } from "./connectors/gmail";
 import { summarizeDebt } from "./debt";
 import { extractFromCalendar, extractFromEmail } from "./extract";
-import { googleEnvStatus, isGoogleLiveConfigured } from "./google-auth";
+import {
+  GMAIL_SEND,
+  googleClientConfigured,
+  googleEnvStatus,
+  isGoogleLiveConfigured,
+  refreshAccessToken,
+} from "./google-auth";
 import { rankDecisions } from "./ranker";
 import type {
   CalendarFixture,
@@ -13,6 +19,7 @@ import type {
   InboxFixture,
   QueueResult,
 } from "./types";
+import { getGoogleConnection } from "./user-store";
 
 const FIXTURES_DIR = join(process.cwd(), "fixtures");
 
@@ -36,6 +43,10 @@ export interface BuildQueueOptions {
   inbox?: InboxFixture;
   calendar?: CalendarFixture;
   mode?: QueueModeRequest;
+  /** When set, prefer that user's stored Google refresh token for live mode. */
+  userId?: string | null;
+  /** Injected access token (tests). */
+  accessToken?: string;
 }
 
 export interface ConnectorStatus {
@@ -44,16 +55,26 @@ export interface ConnectorStatus {
   live_available: boolean;
   gmail: "ready" | "missing_auth";
   calendar: "ready" | "missing_auth";
+  can_send: boolean;
+  auth_source: "user" | "env" | "none";
 }
 
-export function getConnectorStatus(): ConnectorStatus {
+export function getConnectorStatus(options?: {
+  userConnected?: boolean;
+  userCanSend?: boolean;
+}): ConnectorStatus {
   const { configured, missing } = googleEnvStatus();
+  const client = googleClientConfigured();
+  const userConnected = Boolean(options?.userConnected);
+  const live = configured || (client.configured && userConnected);
   return {
-    google_configured: configured,
-    missing_env: missing,
-    live_available: configured,
-    gmail: configured ? "ready" : "missing_auth",
-    calendar: configured ? "ready" : "missing_auth",
+    google_configured: client.configured,
+    missing_env: configured ? [] : missing,
+    live_available: live,
+    gmail: live ? "ready" : "missing_auth",
+    calendar: live ? "ready" : "missing_auth",
+    can_send: Boolean(options?.userCanSend),
+    auth_source: userConnected ? "user" : configured ? "env" : "none",
   };
 }
 
@@ -109,6 +130,31 @@ export interface LiveQueueResult {
   fallback_reason?: string;
 }
 
+async function resolveLiveAccessToken(
+  options?: BuildQueueOptions,
+): Promise<{ token: string; source: "user" | "env" | "injected" } | null> {
+  if (options?.accessToken) {
+    return { token: options.accessToken, source: "injected" };
+  }
+
+  if (options?.userId) {
+    const connection = await getGoogleConnection(options.userId);
+    if (connection?.refreshToken) {
+      const token = await refreshAccessToken(connection.refreshToken);
+      return { token, source: "user" };
+    }
+  }
+
+  if (isGoogleLiveConfigured()) {
+    const token = await refreshAccessToken(
+      process.env.DECISION_QUEUE_GOOGLE_REFRESH_TOKEN!,
+    );
+    return { token, source: "env" };
+  }
+
+  return null;
+}
+
 /**
  * Prefer live Gmail + Calendar when configured and mode allows it.
  * Always falls back to demo fixtures on missing auth or fetch errors.
@@ -122,37 +168,56 @@ export async function buildQueueAsync(
     return { queue: buildQueue({ ...options, mode: "demo" }) };
   }
 
-  const wantLive =
-    requested === "live" || (requested === "auto" && isGoogleLiveConfigured());
+  // Injected inbox/calendar (tests / offline live-shape) skip Google env.
+  const hasInjected = Boolean(options?.inbox && options?.calendar);
+  if (hasInjected) {
+    const asOf = options?.asOf ? new Date(options.asOf) : new Date();
+    const inbox = options!.inbox!;
+    const calendar = options!.calendar!;
+    const queue = assembleQueue(
+      inbox,
+      calendar,
+      asOf.toISOString(),
+      "live",
+      `Live · ${inbox.owner.email} (injected)`,
+    );
+    return { queue };
+  }
 
+  const wantLive = requested === "live" || requested === "auto";
   if (!wantLive) {
     return { queue: buildQueue({ ...options, mode: "demo" }) };
   }
 
-  // Injected inbox/calendar (tests / offline live-shape) skip Google env.
-  const hasInjected = Boolean(options?.inbox && options?.calendar);
-  if (!hasInjected && !isGoogleLiveConfigured()) {
-    return {
-      queue: buildQueue({ ...options, mode: "demo" }),
-      fallback_reason:
-        "Live mode requested but Google OAuth env is incomplete — using demo fixtures.",
-    };
+  // For auto: only attempt live when some auth path exists.
+  if (requested === "auto") {
+    let hasUser = false;
+    if (options?.userId) {
+      const connection = await getGoogleConnection(options.userId);
+      hasUser = Boolean(connection);
+    }
+    if (!hasUser && !isGoogleLiveConfigured()) {
+      return { queue: buildQueue({ ...options, mode: "demo" }) };
+    }
   }
 
   try {
+    const resolved = await resolveLiveAccessToken(options);
+    if (!resolved) {
+      return {
+        queue: buildQueue({ ...options, mode: "demo" }),
+        fallback_reason:
+          "Live mode requested but no Google connection (sign in + Connect Google, or set env refresh token) — using demo fixtures.",
+      };
+    }
+
     const asOf = options?.asOf ? new Date(options.asOf) : new Date();
     const [inbox, calendar] = await Promise.all([
-      options?.inbox
-        ? Promise.resolve(options.inbox)
-        : fetchGmailInbox(),
-      options?.calendar
-        ? Promise.resolve(options.calendar)
-        : fetchGoogleCalendar({ asOf }),
+      fetchGmailInbox({ accessToken: resolved.token }),
+      fetchGoogleCalendar({ asOf, accessToken: resolved.token }),
     ]);
 
-    const workspace = hasInjected
-      ? `Live · ${inbox.owner.email} (injected)`
-      : `Live · ${inbox.owner.email}`;
+    const workspace = `Live · ${inbox.owner.email}`;
     const queue = assembleQueue(
       inbox,
       calendar,
@@ -169,4 +234,14 @@ export async function buildQueueAsync(
       fallback_reason: `Fell back to demo fixtures: ${reason}`,
     };
   }
+}
+
+export async function resolveUserSendCapability(
+  userId: string | null | undefined,
+): Promise<boolean> {
+  if (!userId) return false;
+  const connection = await getGoogleConnection(userId);
+  return Boolean(
+    connection?.scopes.some((s) => s === GMAIL_SEND || s.includes("gmail.send")),
+  );
 }
