@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #1c1917;
+  --ink-soft: #44403c;
+  --muted: #78716c;
+  --line: #e7e5e4;
+  --panel: #fffdf8;
+  --surface: #f5f0e8;
+  --surface-active: #efe8db;
+  --accent: #0f766e;
+  --accent-ink: #f0fdfa;
+  --page-a: #f3efe6;
+  --page-b: #e8eef0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #d9ebe7 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #f0e2c8 0%, transparent 50%),
+    linear-gradient(160deg, var(--page-a), var(--page-b));
+  font-family: var(--font-sans), "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), "Fraunces", "Times New Roman", serif;
+  font-optical-sizing: auto;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.decision-card {
+  animation: rise-in 420ms ease both;
+}
+
+.decision-card:nth-child(1) {
+  animation-delay: 40ms;
+}
+.decision-card:nth-child(2) {
+  animation-delay: 90ms;
+}
+.decision-card:nth-child(3) {
+  animation-delay: 140ms;
+}
+.decision-card:nth-child(4) {
+  animation-delay: 190ms;
+}
+.decision-card:nth-child(5) {
+  animation-delay: 240ms;
+}
+.decision-card:nth-child(6) {
+  animation-delay: 290ms;
+}
+.decision-card:nth-child(7) {
+  animation-delay: 340ms;
+}
+.decision-card:nth-child(8) {
+  animation-delay: 390ms;
+}
