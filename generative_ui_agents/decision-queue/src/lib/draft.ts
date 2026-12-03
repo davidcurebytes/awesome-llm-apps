@@ -166,6 +166,17 @@ function decisiveBody(item: DecisionItem, intent?: string): string {
     ].join("\n");
   }
 
+  if (intent === "rsvp_tentative") {
+    return [
+      greeting(item),
+      "",
+      `Marking myself tentative for "${item.title.replace(/^RSVP:\s*/i, "")}".`,
+      "I'll confirm a hard yes/no before the start time — please send materials asynchronously in case I can't make it.",
+      "",
+      signOff(),
+    ].join("\n");
+  }
+
   if (intent === "rsvp_accept" || lower.includes("rsvp")) {
     if (intent === "rsvp_decline") {
       return [
@@ -245,12 +256,17 @@ export function buildTemplateDraft(
   tone: DraftTone = "decisive",
   intent?: string,
 ): DraftReply {
-  const body =
-    tone === "clarify"
-      ? clarifyBody(item, intent)
-      : tone === "defer"
-        ? deferBody(item)
-        : decisiveBody(item, intent);
+  // Intent-specific RSVP / decide templates win over generic defer/clarify shells.
+  let body: string;
+  if (intent === "rsvp_tentative" || intent === "rsvp_accept" || intent === "rsvp_decline") {
+    body = decisiveBody(item, intent);
+  } else if (tone === "clarify") {
+    body = clarifyBody(item, intent);
+  } else if (tone === "defer") {
+    body = deferBody(item);
+  } else {
+    body = decisiveBody(item, intent);
+  }
 
   return {
     decision_id: item.id,

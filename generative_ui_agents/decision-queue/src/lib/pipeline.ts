@@ -129,7 +129,9 @@ export async function buildQueueAsync(
     return { queue: buildQueue({ ...options, mode: "demo" }) };
   }
 
-  if (!isGoogleLiveConfigured()) {
+  // Injected inbox/calendar (tests / offline live-shape) skip Google env.
+  const hasInjected = Boolean(options?.inbox && options?.calendar);
+  if (!hasInjected && !isGoogleLiveConfigured()) {
     return {
       queue: buildQueue({ ...options, mode: "demo" }),
       fallback_reason:
@@ -148,7 +150,9 @@ export async function buildQueueAsync(
         : fetchGoogleCalendar({ asOf }),
     ]);
 
-    const workspace = `Live · ${inbox.owner.email}`;
+    const workspace = hasInjected
+      ? `Live · ${inbox.owner.email} (injected)`
+      : `Live · ${inbox.owner.email}`;
     const queue = assembleQueue(
       inbox,
       calendar,

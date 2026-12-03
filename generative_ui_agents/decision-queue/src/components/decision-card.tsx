@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import type { DecisionItem, DraftReply, NextAction } from "@/lib/types";
 import { cn, formatDeadline, formatDollars } from "@/lib/utils";
 import { ScoreBadge } from "./score-badge";
@@ -32,6 +34,11 @@ export function DecisionCard({
   onReopen,
 }: DecisionCardProps) {
   const closed = item.status === "done" || item.status === "snoozed";
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setCopied(false);
+  }, [draft?.body, draft?.subject]);
 
   const runAction = (action: NextAction) => {
     if (action.kind === "done") onMarkDone();
@@ -149,24 +156,31 @@ export function DecisionCard({
               <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[var(--ink-soft)]">
                 {draft.body}
               </pre>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <ActionButton
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(
                         `To: ${draft.to.join(", ")}\nSubject: ${draft.subject}\n\n${draft.body}`,
                       );
+                      setCopied(true);
+                      window.setTimeout(() => setCopied(false), 2000);
                     } catch {
-                      // Clipboard may be blocked; ignore.
+                      setCopied(false);
                     }
                   }}
                   subtle
                 >
-                  Copy draft
+                  {copied ? "Copied" : "Copy draft"}
                 </ActionButton>
                 <ActionButton onClick={onMarkDone}>
                   Looks good — mark decided
                 </ActionButton>
+                {copied && (
+                  <span className="text-xs text-[var(--muted)]" role="status">
+                    Paste into Gmail / Calendar — send stays out of scope.
+                  </span>
+                )}
               </div>
             </div>
           )}
