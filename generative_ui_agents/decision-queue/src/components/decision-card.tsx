@@ -13,11 +13,15 @@ interface DecisionCardProps {
   selected: boolean;
   draft?: DraftReply | null;
   drafting?: boolean;
+  sending?: boolean;
+  canSend?: boolean;
+  sendHint?: string | null;
   onSelect: () => void;
   onDraft: (tone: DraftReply["tone"], intent?: string) => void;
   onMarkDone: () => void;
   onSnooze: () => void;
   onReopen?: () => void;
+  onSend?: () => void;
 }
 
 export function DecisionCard({
@@ -27,11 +31,15 @@ export function DecisionCard({
   selected,
   draft,
   drafting,
+  sending,
+  canSend,
+  sendHint,
   onSelect,
   onDraft,
   onMarkDone,
   onSnooze,
   onReopen,
+  onSend,
 }: DecisionCardProps) {
   const closed = item.status === "done" || item.status === "snoozed";
   const [copied, setCopied] = useState(false);
@@ -157,6 +165,11 @@ export function DecisionCard({
                 {draft.body}
               </pre>
               <div className="mt-3 flex flex-wrap items-center gap-2">
+                {canSend && onSend ? (
+                  <ActionButton onClick={onSend} disabled={sending}>
+                    {sending ? "Sending…" : "Send reply"}
+                  </ActionButton>
+                ) : null}
                 <ActionButton
                   onClick={async () => {
                     try {
@@ -173,12 +186,17 @@ export function DecisionCard({
                 >
                   {copied ? "Copied" : "Copy draft"}
                 </ActionButton>
-                <ActionButton onClick={onMarkDone}>
+                <ActionButton onClick={onMarkDone} subtle={Boolean(canSend)}>
                   Looks good — mark decided
                 </ActionButton>
-                {copied && (
+                {!canSend && sendHint && (
                   <span className="text-xs text-[var(--muted)]" role="status">
-                    Paste into Gmail / Calendar — send stays out of scope.
+                    {sendHint}
+                  </span>
+                )}
+                {copied && canSend && (
+                  <span className="text-xs text-[var(--muted)]" role="status">
+                    Copied — or use Send reply.
                   </span>
                 )}
               </div>

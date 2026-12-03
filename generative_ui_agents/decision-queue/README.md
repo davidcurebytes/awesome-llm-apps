@@ -1,8 +1,8 @@
 # Decision Queue
 
-Turn inbox + calendar into a **ranked queue of decisions you owe** — with deadlines, cost-of-delay, wired next actions, and one-click draft replies. Not another chat-with-Gmail.
+Turn inbox + calendar into a **ranked queue of decisions you owe** — with deadlines, cost-of-delay, wired next actions, one-click drafts, and **sendable replies**. Not another chat-with-Gmail.
 
-**Gen UI concept — decision cards as the product surface.** Extract asks from mail and calendar, score decision debt, and clear it with decisive drafts. Demo fixtures work with zero OAuth; optional live Gmail + Google Calendar uses the same refresh-token pattern as always-on agents in this repo.
+**Product surface — decision cards**, not a chat thread. Demo fixtures work with zero OAuth; sign in + Connect Google for durable state, live ingest, and send.
 
 ## What it does
 
@@ -10,21 +10,21 @@ Turn inbox + calendar into a **ranked queue of decisions you owe** — with dead
 2. **Rank** by deadline urgency + consequence (+ $ at risk) + stakeholder weight + aging.
 3. **Queue** interactive cards with a concrete next action on every item.
 4. **Draft** intent-aware replies (deterministic templates; optional OpenAI).
-5. **Remember** done / snoozed / drafts in `localStorage` so a refresh doesn’t wipe your session.
-6. **Live or demo** — prefer Gmail + Calendar when Google OAuth env is set; always fall back to fixtures with a clear `fallback_reason`.
+5. **Persist** done / snoozed / drafts — **server-side per user** when signed in; `localStorage` for anonymous demo.
+6. **Send** drafts via Gmail when the user has connected with `gmail.send`.
+7. **Live or demo** — fixtures by default; live Gmail + Calendar after Connect Google (or legacy env refresh token).
 
-## Core flows
+## Product vs demo
 
-| Flow | Behavior |
-| --- | --- |
-| **Open the queue** | `GET /api/queue?mode={auto\|demo\|live}` → extract → rank → debt sidebar; first open card selected |
-| **Clear one decision** | Expand card → primary action / clarify / defer / snooze / mark decided → draft → copy or mark done |
-| **Demo → live** | Fixtures by default; configure Google env → `/api/auth/google` → Source `live`/`auto`; failures fall back to demo |
-| **Session continuity** | Filter open/all/closed; snooze until-time; reset session clears local state only |
+| Capability | Demo (anonymous) | Product (signed in) |
+| --- | --- | --- |
+| Ranked queue from fixtures | Yes | Yes (Source → demo) |
+| Live Gmail + Calendar | Env refresh-token fallback only | **Connect Google** stores token per user |
+| Session persistence | Browser `localStorage` | **Server DB** (+ local mirror) |
+| Send reply | Copy/paste only | **Send reply** via Gmail API |
+| User accounts | No | **Sign in with Google** (Auth.js) |
 
-Debt counts in the sidebar update as you mark items done or snoozed in this session.
-
-## Demo mode (no OAuth, no API key)
+## Quick start (demo, zero keys)
 
 ```bash
 cd generative_ui_agents/decision-queue
@@ -32,111 +32,100 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The queue loads from `fixtures/inbox.json` and `fixtures/calendar.json` (Northstar founder snapshot, as-of 2026-05-12). Expect ≥5 ranked decisions including overdue debt.
-
-### Offline tests
+Open [http://localhost:3000](http://localhost:3000). Queue loads from `fixtures/` (Northstar founder snapshot, as-of 2026-05-12).
 
 ```bash
 npm test
-```
-
-Production build:
-
-```bash
 npm run build
 ```
 
-## Live Gmail + Google Calendar (optional)
+## Product setup (accounts + durable store + send)
 
-Matches the always-on agent Gmail pattern: **client id + client secret + refresh token** in env. Read-only scopes only (`gmail.readonly` + `calendar.readonly`) — no send.
-
-### 1. Google Cloud setup
-
-1. Create a project in [Google Cloud Console](https://console.cloud.google.com/).
-2. Enable **Gmail API** and **Google Calendar API**.
-3. Configure the **OAuth consent screen** (External is fine for personal testing).
-4. Create an OAuth client:
-   - **Web application** is easiest with the built-in helper.
-   - Authorized redirect URI: `http://localhost:3000/api/auth/google/callback`
-5. Copy the client ID and client secret.
-
-### 2. Env
+### 1. Secrets
 
 ```bash
 cp .env.example .env.local
 ```
 
-Set:
+| Variable | Required for | Notes |
+| --- | --- | --- |
+| `AUTH_SECRET` | Sign-in | `openssl rand -base64 32` |
+| `DECISION_QUEUE_GOOGLE_CLIENT_ID` | Sign-in + Connect | Or `AUTH_GOOGLE_ID` |
+| `DECISION_QUEUE_GOOGLE_CLIENT_SECRET` | Sign-in + Connect | Or `AUTH_GOOGLE_SECRET` |
+| `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` | Hosted multi-instance | Local default: `data/decision-queue.db` |
+| `OPENAI_API_KEY` | Better drafts | Optional; templates always work |
+| `DECISION_QUEUE_GOOGLE_REFRESH_TOKEN` | Legacy single-tenant live | Optional if users Connect Google |
 
-```bash
-DECISION_QUEUE_GOOGLE_CLIENT_ID=...
-DECISION_QUEUE_GOOGLE_CLIENT_SECRET=...
-```
+### 2. Google Cloud OAuth consent
 
-### 3. Get a refresh token
+1. Create a project in [Google Cloud Console](https://console.cloud.google.com/).
+2. Enable **Gmail API** and **Google Calendar API**.
+3. Configure the **OAuth consent screen** (External is fine for testing).
+4. Add scopes:
+   - `https://www.googleapis.com/auth/gmail.readonly`
+   - `https://www.googleapis.com/auth/gmail.send`
+   - `https://www.googleapis.com/auth/calendar.readonly`
+   - `openid`, `email`, `profile`
+5. Create an OAuth client (**Web application**) with redirect URIs:
+   - `http://localhost:3000/api/auth/callback/google` — Auth.js sign-in
+   - `http://localhost:3000/api/auth/google/callback` — inbox/calendar/send connect
+   - Production: same paths on your deployed origin
+6. Copy client ID + secret into `.env.local` (and Vercel env).
 
-With `npm run dev` running, open:
+### 3. Use the product path
 
-[http://localhost:3000/api/auth/google](http://localhost:3000/api/auth/google)
+1. `npm run dev` → open the app.
+2. **Sign in with Google** (Auth.js).
+3. **Connect Gmail + Calendar** (grants read + send; stores refresh token for your user).
+4. Source → `live` or `auto`. Draft → **Send reply**.
 
-Sign in, approve **read-only** Gmail + Calendar access. The callback page shows a refresh token **once** — paste it into `.env.local` as `DECISION_QUEUE_GOOGLE_REFRESH_TOKEN`, then restart. Do not commit the token.
+Demo mode remains available anytime (Source → `demo`), including while signed in.
 
-### 4. Use live mode
+### 4. Durable database
 
-- UI **Source** control: `auto` (live when configured), `live`, or `demo`.
-- `GET /api/queue?mode=live` forces live ingest; on auth/API failure the server returns demo fixtures plus `fallback_reason`.
-- `GET /api/status` reports whether live connectors and OpenAI drafts are ready.
-- If live returns zero decision-shaped items, the UI says so and offers demo — never a silent empty attach.
+- **Local:** SQLite file at `data/decision-queue.db` (gitignored).
+- **Vercel / serverless:** set Turso (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`). Without it, each instance’s filesystem is ephemeral — accounts still work (JWT), but queue state / stored Google tokens will not survive across deploys.
 
-## Optional LLM drafts
+## API surface
 
-```bash
-# in .env.local
-OPENAI_API_KEY=...
-# optional: OPENAI_MODEL=gpt-4.1-mini
-```
-
-When present, `/api/draft` tries the model first and falls back to templates. Every draft leads with an explicit Decision line + next step.
+| Route | Role |
+| --- | --- |
+| `GET /api/queue?mode=` | Ranked queue (demo \| live \| auto); uses per-user token when signed in |
+| `POST /api/draft` | Intent-aware draft |
+| `POST /api/send` | Send draft via Gmail (auth + `gmail.send` required) |
+| `GET/PUT/DELETE /api/state` | Durable queue session for signed-in user |
+| `GET /api/me` | Account + connector readiness |
+| `GET /api/status` | OpenAI / connector / send flags |
+| `/api/auth/*` | Auth.js (sign-in / sign-out) |
+| `/api/auth/google` | Start inbox Connect OAuth |
 
 ## Project structure
 
 ```
 decision-queue/
-├── fixtures/                      # Demo inbox + calendar snapshot
+├── fixtures/                 # Demo inbox + calendar
+├── data/                     # Local SQLite (gitignored)
 ├── src/
-│   ├── app/
-│   │   ├── api/queue/             # Ranked queue (demo | live | auto)
-│   │   ├── api/draft/             # Intent-aware draft replies
-│   │   ├── api/status/            # Connector / OpenAI readiness
-│   │   ├── api/auth/google/       # OAuth helper → refresh token
-│   │   └── page.tsx
-│   ├── components/                # Decision cards + shell
+│   ├── auth.ts               # Auth.js (Google accounts)
+│   ├── app/api/…             # queue, draft, send, state, me, auth
+│   ├── components/           # Cards + shell + auth bar
 │   └── lib/
-│       ├── connectors/            # Gmail + Calendar live fetch
-│       ├── extract.ts / ranker.ts / draft.ts / pipeline.ts
-│       └── persistence.ts         # localStorage session state
-├── vercel.json                    # Next.js framework + build for Vercel
+│       ├── db.ts / user-store.ts   # libSQL persistence
+│       ├── connectors/             # Gmail / Calendar / send
+│       └── extract · ranker · draft · pipeline
 ├── .env.example
 └── README.md
 ```
 
 ## Deploy (Vercel)
 
-- `vercel.json` sets `framework: "nextjs"`.
-- `package.json` `engines.node` is `26.x` (required by the deploy team that hosts this preview).
-- Local demo/dev works on Node 18+; match `26.x` for production parity with that host.
-- Root directory for the Vercel project should be `generative_ui_agents/decision-queue`.
-
-## Extending toward production (out of scope here)
-
-- Persist queue state server-side per user (template uses browser `localStorage`).
-- Add a “send draft” action behind an explicit `gmail.send` scope — never implied by read-only live mode.
-- Microsoft Graph / Slack / Linear connectors can reuse the same `InboxFixture` / `CalendarFixture` shapes.
-- Team / shared queues + admin.
+- Root directory: `generative_ui_agents/decision-queue`
+- `engines.node`: `26.x` (host requirement for this preview team)
+- Set `AUTH_SECRET`, Google client id/secret, and Turso URL/token for durable product behavior
+- Add production redirect URIs on the Google OAuth client
 
 ## Requirements
 
-- Node.js 18+ locally (Vercel host for this project: Node `26.x` via `engines`)
-- npm (or pnpm / yarn / bun)
-- Optional: Google Cloud OAuth client for live mode
-- Optional: OpenAI API key for LLM drafts
+- Node.js 18+ locally (Vercel host: Node `26.x`)
+- npm
+- Optional: Google OAuth client, Turso DB, OpenAI key

@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { buildGoogleConsentUrl, GOOGLE_ENV } from "@/lib/google-auth";
+import { auth } from "@/auth";
+import {
+  buildGoogleConsentUrl,
+  googleClientConfigured,
+  googleClientId,
+} from "@/lib/google-auth";
 
 export const runtime = "nodejs";
 
@@ -12,23 +17,32 @@ function redirectUri(request: Request): string {
 }
 
 /**
- * Start Google OAuth (offline access) to obtain a refresh token.
- * Requires DECISION_QUEUE_GOOGLE_CLIENT_ID (+ secret for the callback).
+ * Start Google OAuth (offline access) for Gmail + Calendar + send.
+ * When signed in, the callback stores the refresh token for that user.
+ * Anonymous visitors still get a one-shot token page (legacy env paste).
  */
 export async function GET(request: Request) {
-  if (!process.env[GOOGLE_ENV.clientId]) {
+  const { configured, missing } = googleClientConfigured();
+  if (!configured || !googleClientId()) {
     return NextResponse.json(
       {
-        error: `Set ${GOOGLE_ENV.clientId} (and ${GOOGLE_ENV.clientSecret}) before starting OAuth.`,
-        docs: "See README → Live Gmail + Calendar",
+        error: `Set Google OAuth client env before starting OAuth. Missing: ${missing.join(", ") || "client id"}`,
+        docs: "See README → Product setup",
       },
       { status: 400 },
     );
   }
 
   try {
-    const url = buildGoogleConsentUrl(redirectUri(request));
-    return NextResponse.redirect(url);
+    const session = await auth();
+    const url = new URL(request.url);
+    const forceEnv = url.searchParams.get("legacy") === "1";
+    const state = session?.user?.id && !forceEnv
+      ? `user:${session.user.id}`
+      : "legacy-env";
+
+    const consent = buildGoogleConsentUrl(redirectUri(request), state);
+    return NextResponse.redirect(consent);
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "OAuth start failed" },
