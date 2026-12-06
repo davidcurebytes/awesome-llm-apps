@@ -35,36 +35,57 @@
       </header>
 
       <p id="banner" class="preview-banner" role="status">
-        Static Vercel preview of offline fixtures. Live voice/camera needs local uvicorn + a Google API key.
+        Guided fixture walkthrough — capture each checklist angle, then download the adjuster packet.
+        Live voice/camera still needs local uvicorn + a Google API key.
       </p>
 
       <main class="desk-layout">
-        <aside class="side media-column" aria-label="Inspection summary">
+        <aside class="side media-column" aria-label="Inspection guide">
           <section class="card call-card">
             <div class="card-head">
-              <span class="card-kicker">Fixture session</span>
+              <span class="card-kicker">Guided capture</span>
               <span id="callStatus" class="pill warning">Preview</span>
             </div>
             <div class="preview-hero">
               <p id="fixtureTitle" class="preview-title">Select a fixture to load the notebook.</p>
               <p id="fixtureMeta" class="preview-meta"></p>
             </div>
+
+            <div id="guidePanel" class="guide-panel" hidden>
+              <p class="guide-kicker" id="guideKicker">Next angle</p>
+              <p class="guide-prompt" id="guidePrompt"></p>
+              <p class="guide-reason" id="guideReason"></p>
+              <div class="guide-actions">
+                <button id="captureNext" class="primary-button" type="button">Capture this angle</button>
+                <button id="completeAll" class="ghost-button subtle-ghost" type="button">Complete remaining</button>
+              </div>
+            </div>
+
+            <div id="guideDone" class="guide-done" hidden>
+              <p class="guide-prompt">Checklist complete — packet is ready for adjuster review.</p>
+              <p class="guide-reason">Human settlement still required. Coverage and payment stay with a licensed adjuster.</p>
+              <div class="guide-actions">
+                <button id="openPacketInline" class="primary-button" type="button">Open adjuster packet</button>
+                <button id="resetFixture" class="ghost-button subtle-ghost" type="button">Reset fixture</button>
+              </div>
+            </div>
+
             <div class="controls preview-controls">
-              <button id="loadDefault" class="round-button" type="button" aria-label="Load basement water fixture">
-                <span class="round-label">Load demo</span>
+              <button id="loadDefault" class="round-button" type="button" aria-label="Reload basement water fixture">
+                <span class="round-label">Reload demo</span>
               </button>
             </div>
           </section>
           <section class="card team-card">
             <div class="card-head">
-              <span class="card-kicker">What this shows</span>
+              <span class="card-kicker">How to try it</span>
             </div>
-            <ul class="team-feed preview-bullets">
-              <li>Peril checklist with guided capture prompts</li>
-              <li>Evidence mapped to checklist items</li>
-              <li>Adjuster packet Markdown (downloadable)</li>
-              <li>Coverage/payment stay with a human adjuster</li>
-            </ul>
+            <ol class="preview-steps">
+              <li>Pick a fixture (basement water loads by default).</li>
+              <li>Follow <strong>Next angle</strong> and click <strong>Capture this angle</strong>.</li>
+              <li>Watch checklist, evidence, and packet update.</li>
+              <li>Download the adjuster Markdown when ready.</li>
+            </ol>
           </section>
         </aside>
 

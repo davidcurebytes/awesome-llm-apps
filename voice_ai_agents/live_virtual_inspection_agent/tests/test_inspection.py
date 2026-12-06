@@ -147,6 +147,11 @@ class DomainTests(unittest.TestCase):
         self.assertIn("Human settlement required", markdown)
         self.assertIn("Guided Capture Checklist", markdown)
 
+    def test_handoff_summary_avoids_double_period(self):
+        handoff = workflow(inspection())["inspection_packet"]["adjuster_handoff_summary"]
+        self.assertNotIn("..", handoff)
+        self.assertIn("Summary:", handoff)
+
 
 class FixtureTests(unittest.TestCase):
     def test_fixtures_are_listed(self):
