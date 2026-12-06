@@ -1,0 +1,55 @@
+{
+  "id": "wind_roof",
+  "title": "Wind / roof — homeowners",
+  "line": "home",
+  "peril_type": "wind_hail",
+  "dialogue": [
+    {
+      "speaker": "Insured",
+      "text": "Elena Park, policy H0-88310, elena.park@example.com. Storm hit our roof at 902 Cedar Lane, Austin on 2026-05-02. Several shingles lifted on the south slope and the gutter is dented. No one is hurt. I have not climbed on the roof."
+    }
+  ],
+  "inspection": {
+    "insured_name": "Elena Park",
+    "policy_number": "H0-88310",
+    "claim_number": "not specified",
+    "contact_method": "elena.park@example.com",
+    "date_of_loss": "2026-05-02",
+    "inspection_address": "902 Cedar Lane, Austin, TX",
+    "property_line": "homeowners",
+    "peril_type": "wind_hail",
+    "loss_description": "Windstorm lifted shingles on the south roof slope and dented gutters.",
+    "severity_notes": "Visible lifted shingles from ground; gutter dents consistent with hail or debris.",
+    "estimated_loss_usd": 9500,
+    "injuries_or_safety_concerns": [],
+    "parties_involved": [],
+    "capture_notes": [],
+    "missing_or_uncertain_facts": [],
+    "raw_narrative_summary": "Wind/hail roof damage; insured stayed on the ground.",
+    "assumptions": [],
+    "evidence_records": [],
+    "safety_facts": [
+      {"category": "injury", "status": "absent", "description": "No one is hurt", "source_turn_ids": []}
+    ],
+    "fact_sources": []
+  },
+  "classification": {
+    "peril_type": "wind_hail",
+    "severity": "medium",
+    "severity_rationale": "Exterior roof and gutter damage without habitability issues.",
+    "property_line": "homeowners",
+    "loss_drivers": ["wind", "possible hail"],
+    "inspector_needs": ["Roof overview, roof edge, hail marks, exterior walls."]
+  },
+  "sample_evidence": [
+    {
+      "id": "fix-roof-overview",
+      "checklist_item_ids": ["roof_overview"],
+      "label": "South roof face",
+      "caption": "Fixture: ground-level view of south roof slope with missing shingle patches.",
+      "confirmed": true,
+      "captured_at": "2026-05-02T11:20:00-05:00",
+      "evidence_type": "fixture capture"
+    }
+  ]
+}

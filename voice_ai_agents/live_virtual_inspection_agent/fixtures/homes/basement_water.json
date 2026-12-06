@@ -1,0 +1,65 @@
+{
+  "id": "basement_water",
+  "title": "Basement water — homeowners",
+  "line": "home",
+  "peril_type": "water_damage",
+  "dialogue": [
+    {
+      "speaker": "Insured",
+      "text": "I'm Maya Singh, policy H0-44721. You can reach me at 415-555-0134. Our finished basement at 1842 Larimer Street in Denver flooded on 2026-03-18 after the sump pump failed. Nobody is hurt and there is no electrical hazard. Carpet is soaked and the water line is about four inches up the drywall."
+    }
+  ],
+  "inspection": {
+    "insured_name": "Maya Singh",
+    "policy_number": "H0-44721",
+    "claim_number": "not specified",
+    "contact_method": "415-555-0134",
+    "date_of_loss": "2026-03-18",
+    "inspection_address": "1842 Larimer Street, Denver, CO",
+    "property_line": "homeowners",
+    "peril_type": "water_damage",
+    "loss_description": "Finished basement flooded after sump pump failure; soaked carpet and four-inch water line on drywall.",
+    "severity_notes": "Localized finished basement; water line about four inches.",
+    "estimated_loss_usd": 18000,
+    "injuries_or_safety_concerns": [],
+    "parties_involved": [],
+    "capture_notes": [],
+    "missing_or_uncertain_facts": [],
+    "raw_narrative_summary": "Basement water loss after sump failure; no injuries reported.",
+    "assumptions": [],
+    "evidence_records": [],
+    "safety_facts": [
+      {"category": "injury", "status": "absent", "description": "Nobody is hurt", "source_turn_ids": []},
+      {"category": "electrical", "status": "absent", "description": "No electrical hazard", "source_turn_ids": []}
+    ],
+    "fact_sources": []
+  },
+  "classification": {
+    "peril_type": "water_damage",
+    "severity": "medium",
+    "severity_rationale": "Finished basement water with moderate estimated loss and no safety escalation.",
+    "property_line": "homeowners",
+    "loss_drivers": ["sump pump failure", "water backup"],
+    "inspector_needs": ["Capture water source, water line, flooring, room overview, mitigation."]
+  },
+  "sample_evidence": [
+    {
+      "id": "fix-water-source",
+      "checklist_item_ids": ["water_source"],
+      "label": "Sump pit",
+      "caption": "Fixture: open sump pit with failed pump housing visible.",
+      "confirmed": true,
+      "captured_at": "2026-03-18T16:05:00-06:00",
+      "evidence_type": "fixture capture"
+    },
+    {
+      "id": "fix-water-line",
+      "checklist_item_ids": ["water_line"],
+      "label": "Water line",
+      "caption": "Fixture: dark water line about four inches above baseboard with tape measure.",
+      "confirmed": true,
+      "captured_at": "2026-03-18T16:07:00-06:00",
+      "evidence_type": "fixture capture"
+    }
+  ]
+}
