@@ -1,0 +1,111 @@
+.preview-banner {
+  margin: 0 28px 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(242, 201, 138, 0.16);
+  color: var(--chrome-body);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fixture-picker select {
+  appearance: none;
+  border: 1px solid var(--card-line);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--chrome-ink);
+  border-radius: 999px;
+  padding: 8px 14px;
+  max-width: 260px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.preview-hero {
+  padding: 8px 4px 18px;
+}
+
+.preview-title {
+  font-family: var(--hand);
+  font-size: 1.55rem;
+  line-height: 1.25;
+  color: var(--chrome-ink);
+}
+
+.preview-meta {
+  margin-top: 8px;
+  color: var(--chrome-muted);
+  font-size: 0.92rem;
+}
+
+.preview-controls {
+  justify-content: flex-start;
+}
+
+.preview-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 8px;
+  color: var(--chrome-body);
+  display: grid;
+  gap: 10px;
+}
+
+.preview-bullets li {
+  position: relative;
+  padding-left: 18px;
+  line-height: 1.35;
+}
+
+.preview-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+
+.evidence-card {
+  border: 1px dashed rgba(35, 33, 28, 0.25);
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+
+.evidence-card strong {
+  display: block;
+  font-family: var(--hand-label);
+  font-size: 1.05rem;
+}
+
+.evidence-card span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 900px) {
+  .preview-banner {
+    margin: 0 16px 10px;
+  }
+}

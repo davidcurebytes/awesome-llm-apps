@@ -1,0 +1,25 @@
+{
+  "fixtures": [
+    {
+      "id": "front_impact",
+      "title": "Auto front impact",
+      "line": "auto",
+      "peril_type": "auto_collision",
+      "progress": 73
+    },
+    {
+      "id": "basement_water",
+      "title": "Basement water \u2014 homeowners",
+      "line": "home",
+      "peril_type": "water_damage",
+      "progress": 73
+    },
+    {
+      "id": "wind_roof",
+      "title": "Wind / roof \u2014 homeowners",
+      "line": "home",
+      "peril_type": "wind_hail",
+      "progress": 70
+    }
+  ]
+}
