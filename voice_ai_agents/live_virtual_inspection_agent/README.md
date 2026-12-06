@@ -58,6 +58,10 @@ Session data stays in memory. Download your packet before restarting; the app do
 
 Fixture ids: `basement_water`, `wind_roof`, `front_impact` under `fixtures/`.
 
+### Hosted fixture preview (Vercel)
+
+A static preview lives in [`preview/`](preview/) for shareable demos without uvicorn. It ships the same offline fixtures and adjuster packet Markdown. Live voice/camera still need the local server above.
+
 ## Try it live
 
 Use this fictional basement example with the camera on when prompted:

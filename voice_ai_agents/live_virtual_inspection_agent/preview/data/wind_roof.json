@@ -1,0 +1,126 @@
+{
+  "id": "wind_roof",
+  "title": "Wind / roof \u2014 homeowners",
+  "line": "home",
+  "peril_type": "wind_hail",
+  "dialogue": [
+    {
+      "speaker": "Insured",
+      "text": "Elena Park, policy H0-88310, elena.park@example.com. Storm hit our roof at 902 Cedar Lane, Austin on 2026-05-02. Several shingles lifted on the south slope and the gutter is dented. No one is hurt. I have not climbed on the roof."
+    }
+  ],
+  "inspection": {
+    "insured_name": "Elena Park",
+    "policy_number": "H0-88310",
+    "claim_number": "not specified",
+    "contact_method": "elena.park@example.com",
+    "date_of_loss": "2026-05-02",
+    "inspection_address": "902 Cedar Lane, Austin, TX",
+    "property_line": "homeowners",
+    "peril_type": "wind_hail",
+    "loss_description": "Windstorm lifted shingles on the south roof slope and dented gutters.",
+    "severity_notes": "Visible lifted shingles from ground; gutter dents consistent with hail or debris.",
+    "estimated_loss_usd": 9500,
+    "injuries_or_safety_concerns": [],
+    "parties_involved": [],
+    "capture_notes": [],
+    "missing_or_uncertain_facts": [],
+    "raw_narrative_summary": "Wind/hail roof damage; insured stayed on the ground.",
+    "assumptions": [],
+    "evidence_records": [],
+    "safety_facts": [
+      {
+        "category": "injury",
+        "status": "absent",
+        "description": "No one is hurt",
+        "source_turn_ids": []
+      }
+    ],
+    "fact_sources": []
+  },
+  "classification": {
+    "peril_type": "wind_hail",
+    "severity": "medium",
+    "severity_rationale": "Exterior roof and gutter damage without habitability issues.",
+    "property_line": "homeowners",
+    "loss_drivers": [
+      "wind",
+      "possible hail"
+    ],
+    "inspector_needs": [
+      "Roof overview, roof edge, hail marks, exterior walls."
+    ]
+  },
+  "sample_evidence": [
+    {
+      "id": "fix-roof-overview",
+      "checklist_item_ids": [
+        "roof_overview"
+      ],
+      "label": "South roof face",
+      "caption": "Fixture: ground-level view of south roof slope with missing shingle patches.",
+      "confirmed": true,
+      "captured_at": "2026-05-02T11:20:00-05:00",
+      "evidence_type": "fixture capture"
+    }
+  ],
+  "checklist": {
+    "peril_type": "wind_hail",
+    "items": [
+      {
+        "item_id": "roof_overview",
+        "label": "Roof overview (ground)",
+        "prompt": "From the ground, show the full roof face or slope that was exposed to wind or hail.",
+        "reason": "Overall roof condition for exterior review.",
+        "priority": "required",
+        "status": "confirmed",
+        "already_captured": true,
+        "evidence_ids": [
+          "fix-roof-overview"
+        ]
+      },
+      {
+        "item_id": "roof_edge",
+        "label": "Roof edge / soffit",
+        "prompt": "Show the roof edge, drip edge, and any lifted shingles or damaged soffit/fascia.",
+        "reason": "Common wind failure points.",
+        "priority": "required",
+        "status": "pending",
+        "already_captured": false,
+        "evidence_ids": []
+      },
+      {
+        "item_id": "hail_impacts",
+        "label": "Hail impact marks",
+        "prompt": "Get a close-up of hail impact marks on soft metal (gutters, vents, AC fins) with a coin for scale.",
+        "reason": "Corroborates hail diameter and direction.",
+        "priority": "required",
+        "status": "pending",
+        "already_captured": false,
+        "evidence_ids": []
+      },
+      {
+        "item_id": "exterior_walls",
+        "label": "Exterior cladding",
+        "prompt": "Pan the exterior walls facing the storm, noting dents, cracks, or missing siding.",
+        "reason": "Documents collateral exterior damage.",
+        "priority": "required",
+        "status": "pending",
+        "already_captured": false,
+        "evidence_ids": []
+      }
+    ],
+    "next_prompt": "Show the roof edge, drip edge, and any lifted shingles or damaged soffit/fascia.",
+    "inspector_tip": "Keep the camera steady, add light when possible, and include a scale object for close-ups. Do not climb roofs or enter unsafe areas."
+  },
+  "packet": {
+    "markdown": "# Live Virtual Inspection Packet\n\n**Peril:** Wind Hail  \n**Inspection status:** Valid  \n**Severity:** Medium  \n**Routing decision:** Incomplete Capture  \n**Human settlement required:** Yes \u2014 this packet does not approve coverage or payment.\n\n## Missing Information\n- No required inspection fields are missing.\n\n## Guided Capture Checklist\n- [x] **Roof overview (ground)** (`roof_overview`) \u2014 Overall roof condition for exterior review.\n  - Prompt: From the ground, show the full roof face or slope that was exposed to wind or hail.\n- [ ] **Roof edge / soffit** (`roof_edge`) \u2014 Common wind failure points.\n  - Prompt: Show the roof edge, drip edge, and any lifted shingles or damaged soffit/fascia.\n- [ ] **Hail impact marks** (`hail_impacts`) \u2014 Corroborates hail diameter and direction.\n  - Prompt: Get a close-up of hail impact marks on soft metal (gutters, vents, AC fins) with a coin for scale.\n- [ ] **Exterior cladding** (`exterior_walls`) \u2014 Documents collateral exterior damage.\n  - Prompt: Pan the exterior walls facing the storm, noting dents, cracks, or missing siding.\n\n## Inspection Notes\n- This inspection packet is assistive only. Settlement and coverage decisions stay with a licensed adjuster.\n- Peril checklist applied: wind hail.\n\n## Adjuster Handoff Summary\nElena Park \u2014 wind hail inspection at 902 Cedar Lane, Austin, TX on 2026-05-02. Summary: Wind/hail roof damage; insured stayed on the ground. Estimated loss: 9500.0.\n\n## Next Capture Prompt\nShow the roof edge, drip edge, and any lifted shingles or damaged soffit/fascia.\n\n## Deterministic Findings\n- `CAP-001` [medium] Outstanding capture: Roof edge / soffit. Common wind failure points.\n- `CAP-001` [medium] Outstanding capture: Hail impact marks. Corroborates hail diameter and direction.\n- `CAP-001` [medium] Outstanding capture: Exterior cladding. Documents collateral exterior damage.\n\n## Safety Signals\n- No deterministic safety signal was triggered.\n\n## Audit Trail\n1. Validated minimum inspection facts.\n2. Classified peril as wind_hail with medium severity.\n3. Applied deterministic capture checklist and safety routing gates.\n4. Initial route selected: incomplete_capture.\n5. Applied deterministic safety and high-severity review gates.\n6. Final route selected: incomplete_capture.\n7. Human settlement required: coverage and payment stay with a licensed adjuster.\n\n---\nEducational demo only. Not a coverage determination, settlement offer, or carrier submission.\n",
+    "routing_decision": "incomplete_capture",
+    "severity": "medium",
+    "adjuster_handoff_summary": "Elena Park \u2014 wind hail inspection at 902 Cedar Lane, Austin, TX on 2026-05-02. Summary: Wind/hail roof damage; insured stayed on the ground. Estimated loss: 9500.0.",
+    "next_capture_prompt": "Show the roof edge, drip edge, and any lifted shingles or damaged soffit/fascia.",
+    "human_settlement_required": true,
+    "missing_information": []
+  },
+  "progress": 70
+}

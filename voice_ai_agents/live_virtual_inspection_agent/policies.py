@@ -669,12 +669,13 @@ def build_inspection_packet(
         f"- `{finding.rule_id}` [{finding.severity}] {finding.message}" for finding in capture_decision.findings
     ] or ["- No deterministic capture findings were generated."]
 
+    summary = (inspection.raw_narrative_summary or inspection.loss_description or "").strip().rstrip(".")
     handoff = (
         f"{inspection.insured_name or 'Unknown insured'} — "
         f"{classification.peril_type.replace('_', ' ')} inspection at "
         f"{inspection.inspection_address or 'an unknown location'} "
         f"on {inspection.date_of_loss or 'an unknown date'}. "
-        f"Summary: {inspection.raw_narrative_summary or inspection.loss_description}. "
+        f"Summary: {summary or 'not specified'}. "
         f"Estimated loss: {inspection.estimated_loss_usd if inspection.estimated_loss_usd is not None else 'not supplied'}."
     )
     next_prompt = _next_capture_prompt(route, missing, checklist)

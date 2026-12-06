@@ -1,0 +1,151 @@
+{
+  "id": "front_impact",
+  "title": "Auto front impact",
+  "line": "auto",
+  "peril_type": "auto_collision",
+  "dialogue": [
+    {
+      "speaker": "Insured",
+      "text": "Jordan Lee, policy AUTO-90210, text 503-555-0199. On 2026-04-02 near SE 12th and Hawthorne in Portland another car hit my front driver side. Nobody needed an ambulance. Police report PDX-24-8811. Car is driveable but the bumper and headlight are smashed."
+    }
+  ],
+  "inspection": {
+    "insured_name": "Jordan Lee",
+    "policy_number": "AUTO-90210",
+    "claim_number": "not specified",
+    "contact_method": "503-555-0199",
+    "date_of_loss": "2026-04-02",
+    "inspection_address": "SE 12th and Hawthorne, Portland, OR",
+    "property_line": "auto",
+    "peril_type": "auto_collision",
+    "loss_description": "Front driver-side impact; bumper and headlight damaged; vehicle still driveable.",
+    "severity_notes": "Localized front-left damage; cabin intact; no airbag deployment reported.",
+    "estimated_loss_usd": 6200,
+    "injuries_or_safety_concerns": [],
+    "parties_involved": [
+      "other driver"
+    ],
+    "capture_notes": [],
+    "missing_or_uncertain_facts": [],
+    "raw_narrative_summary": "Auto collision with front-left damage and police report on file.",
+    "assumptions": [],
+    "evidence_records": [],
+    "safety_facts": [
+      {
+        "category": "injury",
+        "status": "absent",
+        "description": "Nobody needed an ambulance",
+        "source_turn_ids": []
+      }
+    ],
+    "fact_sources": []
+  },
+  "classification": {
+    "peril_type": "auto_collision",
+    "severity": "medium",
+    "severity_rationale": "Driveable vehicle with localized front damage and a police report.",
+    "property_line": "auto",
+    "loss_drivers": [
+      "front impact",
+      "third-party vehicle"
+    ],
+    "inspector_needs": [
+      "Vehicle overview, impact point, VIN/odometer, scene or other vehicle, interior."
+    ]
+  },
+  "sample_evidence": [
+    {
+      "id": "fix-impact-point",
+      "checklist_item_ids": [
+        "impact_point"
+      ],
+      "label": "Front-left bumper",
+      "caption": "Fixture: crushed front-left bumper and cracked headlight assembly.",
+      "confirmed": true,
+      "captured_at": "2026-04-02T19:05:00-07:00",
+      "evidence_type": "fixture capture"
+    },
+    {
+      "id": "fix-vehicle-overview",
+      "checklist_item_ids": [
+        "vehicle_overview"
+      ],
+      "label": "Driver side overview",
+      "caption": "Fixture: full driver-side view with license plate visible.",
+      "confirmed": true,
+      "captured_at": "2026-04-02T19:06:00-07:00",
+      "evidence_type": "fixture capture"
+    }
+  ],
+  "checklist": {
+    "peril_type": "auto_collision",
+    "items": [
+      {
+        "item_id": "vehicle_overview",
+        "label": "Full vehicle overview",
+        "prompt": "Walk around the vehicle and capture all four sides, including the license plate.",
+        "reason": "Identifies the vehicle and overall damage pattern.",
+        "priority": "required",
+        "status": "confirmed",
+        "already_captured": true,
+        "evidence_ids": [
+          "fix-vehicle-overview"
+        ]
+      },
+      {
+        "item_id": "impact_point",
+        "label": "Primary impact point",
+        "prompt": "Get a clear close-up of the primary impact area, then step back for context.",
+        "reason": "Documents point of impact for liability and estimate.",
+        "priority": "required",
+        "status": "confirmed",
+        "already_captured": true,
+        "evidence_ids": [
+          "fix-impact-point"
+        ]
+      },
+      {
+        "item_id": "vin_odometer",
+        "label": "VIN and odometer",
+        "prompt": "Show the VIN plate (dash or door jamb) and the current odometer reading if accessible.",
+        "reason": "Confirms vehicle identity for the file.",
+        "priority": "required",
+        "status": "pending",
+        "already_captured": false,
+        "evidence_ids": []
+      },
+      {
+        "item_id": "scene_or_other_vehicle",
+        "label": "Scene or other vehicle",
+        "prompt": "If safe, show the scene layout or the other vehicle's damage and plate.",
+        "reason": "Supports liability and scene reconstruction.",
+        "priority": "required",
+        "status": "pending",
+        "already_captured": false,
+        "evidence_ids": []
+      },
+      {
+        "item_id": "airbags_interior",
+        "label": "Interior / airbags",
+        "prompt": "Show the cabin interior, especially deployed airbags or damaged seats.",
+        "reason": "Flags injury potential and total-loss indicators.",
+        "priority": "required",
+        "status": "pending",
+        "already_captured": false,
+        "evidence_ids": []
+      }
+    ],
+    "next_prompt": "Show the VIN plate (dash or door jamb) and the current odometer reading if accessible.",
+    "inspector_tip": "Keep the camera steady, add light when possible, and include a scale object for close-ups. Do not climb roofs or enter unsafe areas."
+  },
+  "packet": {
+    "markdown": "# Live Virtual Inspection Packet\n\n**Peril:** Auto Collision  \n**Inspection status:** Valid  \n**Severity:** Medium  \n**Routing decision:** Incomplete Capture  \n**Human settlement required:** Yes \u2014 this packet does not approve coverage or payment.\n\n## Missing Information\n- No required inspection fields are missing.\n\n## Guided Capture Checklist\n- [x] **Full vehicle overview** (`vehicle_overview`) \u2014 Identifies the vehicle and overall damage pattern.\n  - Prompt: Walk around the vehicle and capture all four sides, including the license plate.\n- [x] **Primary impact point** (`impact_point`) \u2014 Documents point of impact for liability and estimate.\n  - Prompt: Get a clear close-up of the primary impact area, then step back for context.\n- [ ] **VIN and odometer** (`vin_odometer`) \u2014 Confirms vehicle identity for the file.\n  - Prompt: Show the VIN plate (dash or door jamb) and the current odometer reading if accessible.\n- [ ] **Scene or other vehicle** (`scene_or_other_vehicle`) \u2014 Supports liability and scene reconstruction.\n  - Prompt: If safe, show the scene layout or the other vehicle's damage and plate.\n- [ ] **Interior / airbags** (`airbags_interior`) \u2014 Flags injury potential and total-loss indicators.\n  - Prompt: Show the cabin interior, especially deployed airbags or damaged seats.\n\n## Inspection Notes\n- This inspection packet is assistive only. Settlement and coverage decisions stay with a licensed adjuster.\n- Peril checklist applied: auto collision.\n\n## Adjuster Handoff Summary\nJordan Lee \u2014 auto collision inspection at SE 12th and Hawthorne, Portland, OR on 2026-04-02. Summary: Auto collision with front-left damage and police report on file. Estimated loss: 6200.0.\n\n## Next Capture Prompt\nShow the VIN plate (dash or door jamb) and the current odometer reading if accessible.\n\n## Deterministic Findings\n- `CAP-001` [medium] Outstanding capture: VIN and odometer. Confirms vehicle identity for the file.\n- `CAP-001` [medium] Outstanding capture: Scene or other vehicle. Supports liability and scene reconstruction.\n- `CAP-001` [medium] Outstanding capture: Interior / airbags. Flags injury potential and total-loss indicators.\n\n## Safety Signals\n- No deterministic safety signal was triggered.\n\n## Audit Trail\n1. Validated minimum inspection facts.\n2. Classified peril as auto_collision with medium severity.\n3. Applied deterministic capture checklist and safety routing gates.\n4. Initial route selected: incomplete_capture.\n5. Applied deterministic safety and high-severity review gates.\n6. Final route selected: incomplete_capture.\n7. Human settlement required: coverage and payment stay with a licensed adjuster.\n\n---\nEducational demo only. Not a coverage determination, settlement offer, or carrier submission.\n",
+    "routing_decision": "incomplete_capture",
+    "severity": "medium",
+    "adjuster_handoff_summary": "Jordan Lee \u2014 auto collision inspection at SE 12th and Hawthorne, Portland, OR on 2026-04-02. Summary: Auto collision with front-left damage and police report on file. Estimated loss: 6200.0.",
+    "next_capture_prompt": "Show the VIN plate (dash or door jamb) and the current odometer reading if accessible.",
+    "human_settlement_required": true,
+    "missing_information": []
+  },
+  "progress": 73
+}
