@@ -58,9 +58,9 @@ Session data stays in memory. Download your packet before restarting; the app do
 
 Fixture ids: `basement_water`, `wind_roof`, `front_impact` under `fixtures/`.
 
-### Hosted fixture preview (Vercel)
+### Product surface (copied working claim app)
 
-A static preview lives in [`preview/`](preview/) for shareable demos without uvicorn. It ships the same offline fixtures and adjuster packet Markdown. Live voice/camera still need the local server above.
+David rejected fixture/Next shells. The hosted product surface is the **copied Insurance Claim Live Agent Team** at [`../insurance_claim_ops_desk/`](../insurance_claim_ops_desk/) (Apache-2.0 attribution in that folder’s `SOURCE.md`). [`preview/`](preview/) is only a thin pointer. Live voice/camera/WebSockets run via uvicorn locally or FastAPI Fluid on Vercel with `GOOGLE_API_KEY`.
 
 ## Try it live
 
