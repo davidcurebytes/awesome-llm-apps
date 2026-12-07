@@ -1,0 +1,30 @@
+{
+  "name": "live-virtual-inspection",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Usable virtual inspection workflow: checklist, live camera capture, sealed evidence packet",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev --turbopack --port 4179",
+    "build": "next build",
+    "start": "next start --port 4179",
+    "lint": "next lint",
+    "test": "tsx --test src/lib/*.test.ts"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "jszip": "^3.10.1",
+    "next": "^15.5.29",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tsx": "^4.19.3",
+    "typescript": "^5"
+  }
+}
