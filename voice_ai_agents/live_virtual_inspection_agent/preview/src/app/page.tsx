@@ -175,16 +175,16 @@ export default function HomePage() {
             <div className="panel-body">
               <ul className="checklist">
                 {[
-                  "Water source / entry point",
-                  "Water line on walls/floors",
-                  "Damaged flooring / carpet",
-                  "Room overview",
-                  "Mitigation already done",
-                ].map((label) => (
+                  ["Water source / entry point", "required"],
+                  ["Water line on walls/floors", "required"],
+                  ["Damaged flooring / carpet", "required"],
+                  ["Room overview", "required"],
+                  ["Mitigation already done", "recommended"],
+                ].map(([label, priority]) => (
                   <li key={label}>
                     <span className="status-dot pending" />
                     <span>{label}</span>
-                    <span className="mono muted">req</span>
+                    <span className="mono muted">{priority === "required" ? "req" : "rec"}</span>
                   </li>
                 ))}
               </ul>
