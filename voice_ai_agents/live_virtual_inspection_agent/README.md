@@ -58,9 +58,9 @@ Session data stays in memory. Download your packet before restarting; the app do
 
 Fixture ids: `basement_water`, `wind_roof`, `front_impact` under `fixtures/`.
 
-### Hosted fixture preview (Vercel)
+### Hosted inspection app (Vercel)
 
-A static preview lives in [`preview/`](preview/) for shareable demos without uvicorn. It ships the same offline fixtures and adjuster packet Markdown. Live voice/camera still need the local server above.
+The Next.js app in [`preview/`](preview/) is the shareable product surface: start a basement water-damage session, capture **real browser camera** frames per checklist item, seal evidence (SHA-256 + timestamp), and download an adjuster ZIP. Fully usable without an API key; set `GOOGLE_API_KEY` for optional Gemini coaching text. The FastAPI/`live_demo` stack remains available locally for the full Gemini Live duplex experience.
 
 ## Try it live
 
