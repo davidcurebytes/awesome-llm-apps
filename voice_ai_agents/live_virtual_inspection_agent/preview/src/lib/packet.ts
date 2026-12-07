@@ -10,16 +10,22 @@ export function buildPacketSummary(session: InspectionSession): PacketSummary {
   let skipped = 0;
   let pending = 0;
   let requiredPending = 0;
+  let requiredMissing = 0;
   const gaps: PacketSummary["gaps"] = [];
 
   for (const item of items) {
     const row = byId.get(item.id);
     const status = row?.status ?? "pending";
     if (status === "captured") captured += 1;
-    else if (status === "skipped") skipped += 1;
-    else {
+    else if (status === "skipped") {
+      skipped += 1;
+      if (item.priority === "required") requiredMissing += 1;
+    } else {
       pending += 1;
-      if (item.priority === "required") requiredPending += 1;
+      if (item.priority === "required") {
+        requiredPending += 1;
+        requiredMissing += 1;
+      }
     }
     if (status !== "captured") {
       gaps.push({
@@ -31,7 +37,8 @@ export function buildPacketSummary(session: InspectionSession): PacketSummary {
     }
   }
 
-  const routing = requiredPending === 0 ? "ready_for_adjuster" : "incomplete_capture";
+  // Ready only when every required angle is sealed — skips still leave gaps for the adjuster.
+  const routing = requiredMissing === 0 ? "ready_for_adjuster" : "incomplete_capture";
   const generatedAt = new Date().toISOString();
 
   const evidenceRows = session.evidence.map(({ dataUrl: _d, ...rest }) => ({

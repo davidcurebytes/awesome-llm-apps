@@ -44,3 +44,15 @@ test("capturing all required items marks ready_for_adjuster", () => {
   assert.equal(packet.coverage.skipped, 1);
   assert.match(packet.markdown, /Human settlement required/);
 });
+
+test("skipping a required item keeps incomplete_capture", () => {
+  let session = createSession();
+  session = attachEvidence(session, fakeEvidence("water_source"));
+  session = skipItem(session, "water_line", "Inaccessible");
+  for (const id of ["damaged_flooring", "affected_rooms"]) {
+    session = attachEvidence(session, fakeEvidence(id));
+  }
+  const packet = buildPacketSummary(session);
+  assert.equal(packet.routing, "incomplete_capture");
+  assert.ok(packet.gaps.some((g) => g.itemId === "water_line" && g.status === "skipped"));
+});
